@@ -7,6 +7,12 @@ const BRANCHES={astro:[['solar','منظومه‌ی خورشیدی','Solar system
  chem:[['atom','اتم و تناوب','Atoms',['periodic','bohr','orbital']],['bond','پیوند و ساختار','Bonding',['mol','crystal']],['quant','محاسبات و گازها','Moles & gases',['stoich','gaslaws']],['electro','الکتروشیمی','Electrochemistry',['galvanic']],['acid','اسید و باز','Acids & bases',['titration']],['react','واکنش‌ها','Reactions',['equil','enzyme','grayscott']]]};
 const inBranch=e=>BRANCH==='all'||!!BRANCHES[e.subj].find(b=>b[0]===BRANCH)?.[3].includes(e.id);
 function buildBranches(){const el=$('#brs');el.innerHTML='';[['all',t('all'),t('all')],...BRANCHES[SUBJCUR]].forEach(([id,fa,en])=>{const b=document.createElement('button');b.className='chip'+(BRANCH===id?' on':'');b.textContent=LANG==='fa'?fa:en;b.onclick=()=>{BRANCH=id;buildCards()};el.appendChild(b)})}
+/* chart data as CSV: one row per point, so series with different x values stay exact */
+function exportCSV(){if(!CUR?.S||!CUR.def.chart)return;const cell=v=>/[",\n]/.test(v=String(v))?'"'+v.replace(/"/g,'""')+'"':v;
+ const nm=(l,i)=>{const n=l.name;return !n?'series '+(i+1):typeof n==='string'?n:n[LANG]};
+ const rows=[['series','x','y'],...CUR.def.chart(CUR.S).lines.flatMap((l,i)=>l.pts.map(([x,y])=>[nm(l,i),x,y]))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='trilab-'+CUR.def.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 /* lesson text: content/<id>.<lang>.md, "## heading" sections, "? question" / "= answer" pairs */
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function mdBody(t){let out='',list=false,q=null;for(const ln of t.split('\n')){const l=esc(ln.trim());if(list&&!l.startsWith('- ')){out+='</ul>';list=false}if(!l)continue;
@@ -23,7 +29,7 @@ function openExp(e){if(e.subj!==SUBJCUR)BRANCH='all';if(e.subj!==SUBJCUR){SUBJCU
 function buildGuide(def){buildLesson(def);const g=GUIDE[def.id],el=$('#guide');if(!el)return;if(!g){el.innerHTML='';return}
  el.innerHTML=`<h3>✦ <span>${LANG==='fa'?'این را امتحان کنید':'Try this'}</span></h3><ul>${g[LANG].map(x=>`<li>${x}</li>`).join('')}</ul><span class="model">${g.q?(LANG==='fa'?'مدل کمی: اعداد از حل معادله‌اند':'Quantitative: numbers come from the equations'):(LANG==='fa'?'مدل کیفی: برای شهود، نه اندازه‌گیری':'Qualitative: for intuition, not measurement')}</span>`}
 let CHART_ON=store.get('chart',innerWidth>820);
-function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&&CUR.def.chart);btn.disabled=!has;btn.classList.toggle('on',has&&CHART_ON);box.hidden=!(has&&CHART_ON);if(box.hidden)return;
+function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&&CUR.def.chart);btn.disabled=!has;btn.classList.toggle('on',has&&CHART_ON);box.hidden=!(has&&CHART_ON);$('#csvBtn').disabled=!has;if(box.hidden)return;
  const c=CUR.def.chart(CUR.S),cv=$('#chartCv'),r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;
  const x=cv.getContext('2d');x.scale(r,r);x.direction='ltr';x.font='10px "JetBrains Mono",Vazirmatn,monospace';
  const all=c.lines.flatMap(l=>l.pts);let x0=Infinity,x1=-Infinity,y0=c.y0??Infinity,y1=-Infinity;for(const[a,b]of all){if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
@@ -43,7 +49,7 @@ function kitLang(){const fa=LANG==='fa';$('#search').placeholder=fa?'جست‌و
 function initKit(){kitLang();
  $('#search').oninput=e=>{QUERY=e.target.value;buildCards()};
  $('#pauseBtn').onclick=()=>setPaused(!PLAY.paused);$('#stepBtn').onclick=()=>{PLAY.step=true};
- $('#chartBtn').onclick=()=>{CHART_ON=!CHART_ON;store.set('chart',CHART_ON);drawChart()};
+ $('#csvBtn').onclick=exportCSV;$('#csvBtn').title='CSV';$('#chartBtn').onclick=()=>{CHART_ON=!CHART_ON;store.set('chart',CHART_ON);drawChart()};
  document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.code==='KeyP')setPaused(!PLAY.paused);else if(e.code==='Period'&&PLAY.paused)PLAY.step=true});
  setInterval(drawChart,250)}
 /* rolling time series used by several experiments */
