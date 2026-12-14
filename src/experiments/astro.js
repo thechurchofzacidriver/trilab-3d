@@ -50,6 +50,7 @@ update(S,dt){if(S.p.spd){S.p.age=(S.p.age+S.p.spd*dt)%SYN;this.draw(S)}else S.vi
 onParam(S){this.draw(S)},
 chart(S){const pts=[],bt=[];for(let a=0;a<=29.5;a+=.5){const o=moon(a,S.p.node);pts.push([a,o.lit*100]);bt.push([a,o.beta*10])}return{x:'day',y:'%',lines:[{name:tag('بخش روشن (٪)','Lit part (%)'),color:'#eef0f6',pts},{name:tag('عرض ماه ×۱۰ (درجه)','Moon latitude ×10 (deg)'),color:'#ffb454',pts:bt},{color:'#ffffff',dots:true,pts:[[S.p.age,S.o.lit*100],[S.p.age+.1,S.o.lit*100]]}]}},
 pick(){},
+phase:S=>phaseName(S.p.age),
 primary(S,C){const solar=S.p.age>7&&S.p.age<22;S.p.spd=0;S.p.age=solar?0:+(SYN/2).toFixed(2);S.p.node=solar?0:180;buildParams();this.draw(S);C.api.note(5,solar?tag('خورشیدگرفتگی','Solar eclipse'):tag('ماه‌گرفتگی','Lunar eclipse'))},
 read(S){const o=S.o;return[[tag('فاز','Phase'),L(phaseName(S.p.age))],[tag('بخش روشن','Lit part'),fmt(o.lit*100,0)+' %'],[tag('عرض ماه β','Moon latitude β'),fmt(o.beta,2)+'°'],[tag('گرفتگی','Eclipse'),L(o.solar?tag('خورشیدگرفتگی ممکن','Solar possible'):o.lunar?tag('ماه‌گرفتگی ممکن','Lunar possible'):tag('نیست','none'))]]},
 energy:()=>.2});

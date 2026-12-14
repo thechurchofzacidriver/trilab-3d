@@ -17,7 +17,7 @@ Horizontal and vertical motion are independent: constant velocity across, accele
 = It is longer, since g is smaller.
 
 ## Limits of the model
-Air and wind are modelled simply.
+There is no air resistance, and wind is only a constant horizontal acceleration. Launch and landing are at the same height.
 
 ## Further reading
 Halliday, Resnick & Krane, Physics: motion in two dimensions

@@ -36,6 +36,8 @@ draw(S){const T=S.T3,{a,b,n,rule}=S.p,f=S.f.f,w=(b-a)/n;S.g.children.forEach(m=>
   const m=new T.Mesh(new T.ShapeGeometry(sh),(l+r)>=0?S.mp:S.mn);S.g.add(m)}},
 update(){},onParam(S){this.draw(S)},
 exact:S=>S.f.F(S.p.b)-S.f.F(S.p.a),
+approx:S=>riemann(S.f.f,S.p.a,S.p.b,S.p.n,S.p.rule),
+approx:S=>riemann(S.f.f,S.p.a,S.p.b,S.p.n,S.p.rule),
 chart(S){const{a,b,rule}=S.p,I=this.exact(S),pts=Array.from({length:50},(_,i)=>[2*i+2,Math.abs(riemann(S.f.f,a,b,2*i+2,rule)-I)]);return{x:'n',y0:0,lines:[{name:tag('قدرمطلق خطا','Absolute error'),color:'#ffc247',pts}]}},
 pick(S,h,C){C.api.note(clamp(Math.round(S.p.n/14),0,7),tag('مساحت','Area'))},
 primary(S,C){S.p.n=S.p.n>=100?1:Math.min(100,S.p.n*2);buildParams();this.draw(S);C.api.note(clamp(Math.round(Math.log2(S.p.n)),0,7),tag('n = '+S.p.n,'n = '+S.p.n))},

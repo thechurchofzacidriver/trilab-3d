@@ -199,6 +199,9 @@ read(S){return[['n',S.p.n],[{fa:'برگ‌ها',en:'Patches'},S.p.n*S.p.n],[{fa:
 energy(S){return .3}});
 
 /* ================= PHYSICS ================= */
+const Y0=.28;
+/* constant acceleration: -g vertically, w horizontally; distances from the launch point */
+const flight=(g,w,vx,vy)=>{const T=2*vy/g,at=t=>[vx*t+w*t*t/2,Math.max(0,vy*t-g*t*t/2)];return{T,R:at(T)[0],H:vy*vy/(2*g),pts:Array.from({length:81},(_,i)=>at(T*i/80))}};
 EXPS.push({id:'proj',subj:'phys',lvl:0,floorY:0,cam:{p:[-4,10,25],t:[5,2,0]},
 name:{fa:'پرتابه و هدف',en:'Projectile & Target'},tag:{fa:'سهمی، برد و جاذبه‌ی سیاره‌ها',en:'Parabolas, range & planetary gravity'},
 desc:{fa:'زاویه و تندی دهانه را تنظیم کنید، جاذبه را بین زمین، ماه، مریخ و مشتری عوض کنید و هدف را بزنید! مسیر پیش‌بینی با همان انتگرال‌گیری رسم می‌شود که گلوله طی می‌کند — حتی با باد.',en:'Set the launch angle and speed, switch gravity between Earth, Moon, Mars and Jupiter, and hit the target! The predicted path uses the same integration the ball follows — wind included.'},
@@ -209,7 +212,7 @@ PL('grav','جاذبه','Gravity',[['9.81','زمین 9.81','Earth 9.81'],['1.62',
 PR('wind','باد (شتاب افقی)','Wind (horiz. accel)',-4,4,.2,0),PT('pred','مسیر پیش‌بینی','Predicted path',true),PT('trail','دنباله‌ی گلوله','Ball trail',true),
 PB('go','شلیک!','Fire!','primary',true),PB('tgt','هدف تازه','New target','retarget')],
 init(S,C){const T=C.T;S.hits=0;S.shots=0;S.lastR=0;S.lastT=0;S.flash=0;
- S.cannon=new T.Group();S.cannon.position.set(-12,.9,0);C.g.add(S.cannon);
+ S.cannon=new T.Group();S.cannon.position.set(-12,Y0,0);C.g.add(S.cannon);
  S.barrel=new T.Mesh(C.api.geo.cyl,new T.MeshStandardMaterial({color:'#2a3560',metalness:.7,roughness:.3}));S.barrel.scale.set(.3,2.2,.3);S.cannon.add(S.barrel);
  const base=new T.Mesh(C.api.geo.sph,new T.MeshStandardMaterial({color:SUBJ.phys.c,metalness:.5,roughness:.35,emissive:SUBJ.phys.c,emissiveIntensity:.25}));base.scale.setScalar(.62);S.cannon.add(base);
  S.ball=new T.Mesh(C.api.geo.sph,new T.MeshStandardMaterial({color:'#ffc247',emissive:'#ffc247',emissiveIntensity:1.6,roughness:.3}));S.ball.scale.setScalar(.28);S.ball.visible=false;C.g.add(S.ball);
@@ -219,27 +222,29 @@ init(S,C){const T=C.T;S.hits=0;S.shots=0;S.lastR=0;S.lastT=0;S.flash=0;
  S.trail=new T.Line(tg,new T.LineBasicMaterial({color:'#ffc247',transparent:true,opacity:.7}));S.trail.visible=S.p.trail;C.g.add(S.trail);
  S.pred=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({color:SUBJ.phys.c,dashSize:.4,gapSize:.25,transparent:true,opacity:.55}));C.g.add(S.pred);
  S.flight=null;this.retarget(S,C,true);this.predict(S,C);},
-muzzle(S){const a=S.p.ang*Math.PI/180;return{pos:[-12+Math.cos(a)*2.2,.9+Math.sin(a)*2.2,0],dir:[Math.cos(a),Math.sin(a)]}},
-predict(S,C){const T=C.T,{pos,dir}=this.muzzle(S),g=+S.p.grav,w=S.p.wind;let x=pos[0],y=pos[1],vx=dir[0]*S.p.v0,vy=dir[1]*S.p.v0;const pts=[new T.Vector3(x,y,0)];let t=0,mx=y;
- for(let i=0;i<900;i++){const h=.02;vy-=g*h;vx+=w*h;x+=vx*h;y+=vy*h;t+=h;if(y>mx)mx=y;if(y<=0&&vy<0){pts.push(new T.Vector3(x,0,0));break}pts.push(new T.Vector3(x,y,0));}
- S.pR=x+12;S.pH=mx;S.pT=t;S.pred.geometry.dispose();const g2=new T.BufferGeometry().setFromPoints(pts);S.pred.geometry=g2;S.pred.computeLineDistances();S.pred.visible=S.p.pred;},
+/* launch and landing are at the same height (Y0), so R = v²·sin2θ/g holds without wind */
+shot(S){const a=S.p.ang*Math.PI/180;return flight(+S.p.grav,S.p.wind,S.p.v0*Math.cos(a),S.p.v0*Math.sin(a))},
+predict(S,C){const T=C.T,f=this.shot(S);S.pR=f.R;S.pH=f.H;S.pT=f.T;S.pred.geometry.dispose();
+ S.pred.geometry=new T.BufferGeometry().setFromPoints(f.pts.map(([x,y])=>new T.Vector3(x-12,y+Y0,0)));S.pred.computeLineDistances();S.pred.visible=S.p.pred;},
 retarget(S,C,silent){S.tx=rnd(4,20);S.ring.position.set(S.tx,.1,0);S.bull.position.set(S.tx,.06,0);if(!silent)C.api.note(5,{fa:'هدف تازه',en:'New target'});},
-launch(S,C){const{pos,dir}=this.muzzle(S);S.flight={x:pos[0],y:pos[1],vx:dir[0]*S.p.v0,vy:dir[1]*S.p.v0,b:0,t:0,on:true};S.shots++;
+launch(S,C){const a=S.p.ang*Math.PI/180,pos=[-12,Y0];S.flight={x:pos[0],y:pos[1],vx:S.p.v0*Math.cos(a),vy:S.p.v0*Math.sin(a),b:0,t:0,on:true};S.shots++;
  const arr=S.trail.geometry.attributes.position.array;for(let i=0;i<300;i++){arr[i*3]=pos[0];arr[i*3+1]=pos[1];arr[i*3+2]=0}S.trail.geometry.attributes.position.needsUpdate=true;
  S.ball.visible=true;C.api.noteF(160+S.p.v0*18,{fa:'شلیک',en:'Launch'},{dur:.35,vol:.3,type:'sawtooth'});C.api.burst(new C.T.Vector3(pos[0],pos[1],0),SUBJ.phys.c,20);},
 update(S,dt,t,C){const a=S.p.ang*Math.PI/180;S.barrel.rotation.z=a-Math.PI/2;S.barrel.position.set(Math.cos(a)*1.1,Math.sin(a)*1.1,0);
  S.flash*=Math.pow(.02,dt);S.ring.material.emissiveIntensity=1+S.flash*5;S.ring.scale.setScalar(1+S.flash*.25);
  const f=S.flight;if(!f||!f.on)return;const g=+S.p.grav,w=S.p.wind,n=3,h=dt/n;
- for(let i=0;i<n;i++){f.vy-=g*h;f.vx+=w*h;f.x+=f.vx*h;f.y+=f.vy*h;f.t+=h;
-  if(f.y<=.28&&f.vy<0){f.y=.28;const hit=Math.abs(f.x-S.tx)<1.35&&f.b===0;
+ for(let i=0;i<n;i++){const px=f.x,py=f.y,pvx=f.vx,pvy=f.vy;f.x+=pvx*h+w*h*h/2;f.y+=pvy*h-g*h*h/2;f.vx+=w*h;f.vy-=g*h;f.t+=h;
+  if(f.y<=Y0&&f.vy<0){const u=(pvy+Math.sqrt(pvy*pvy+2*g*(py-Y0)))/g; /* exact landing instant inside this step */
+   f.x=px+pvx*u+w*u*u/2;f.y=Y0;f.vx=pvx+w*u;f.vy=pvy-g*u;f.t+=u-h;if(!f.b){S.lastR=f.x+12;S.lastT=f.t}const hit=Math.abs(f.x-S.tx)<1.35&&f.b===0;
    if(hit){S.hits++;S.flash=1;C.api.chord([0,2,4,7],{fa:'اصابت به هدف!',en:'Target hit!'},{vol:.4});C.api.burst(new C.T.Vector3(f.x,.4,0),'#ffc247',80);this.retarget(S,C,true);}
    else{C.api.note(0,{fa:'فرود',en:'Landing'},{vol:.22,dur:.5});C.api.burst(new C.T.Vector3(f.x,.3,0),'#5f6f9f',16);}
    f.b++;f.vy*=-.42;f.vx*=.7;
-   if(f.b>2||Math.hypot(f.vx,f.vy)<1.2){f.on=false;S.lastR=f.x+12;S.lastT=f.t;}}}
+   if(f.b>2||Math.hypot(f.vx,f.vy)<1.2){f.on=false;}}}
  S.ball.position.set(f.x,f.y,0);const arr=S.trail.geometry.attributes.position.array;arr.copyWithin(0,3);arr[897]=f.x;arr[898]=f.y;arr[899]=0;S.trail.geometry.attributes.position.needsUpdate=true;},
 onParam(S,k,v,C){if(['ang','v0','grav','wind','pred'].includes(k))this.predict(S,C);if(k==='trail')S.trail.visible=v;},
 pick(S,h,C){this.launch(S,C)},primary(S,C){this.launch(S,C)},
 act(S,a,C){if(a==='retarget')this.retarget(S,C)},
+chart(S){return{x:'x (m)',y:'y (m)',y0:0,lines:[{name:{fa:'مسیر بی‌برخورد',en:'Flight path'},color:'#38c8ff',pts:this.shot(S).pts}]}},
 read(S){return[[{fa:'برد پیش‌بینی',en:'Predicted range'},fmt(S.pR,1)+' m'],[{fa:'اوج / زمان',en:'Apex / time'},fmt(S.pH,1)+' m / '+fmt(S.pT,1)+' s'],[{fa:'اصابت / شلیک',en:'Hits / shots'},S.hits+' / '+S.shots],[{fa:'آخرین برد',en:'Last range'},fmt(S.lastR,1)+' m']]},
 energy(S){return S.flight&&S.flight.on?.65:.2}});
 

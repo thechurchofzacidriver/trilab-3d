@@ -26,11 +26,11 @@ function openExp(e){if(e.subj!==SUBJCUR)BRANCH='all';if(e.subj!==SUBJCUR){SUBJCU
   if(CTX){CTX.tcol.rim.set(SUBJ[e.subj].c2);CTX.tcol.fill.set(SUBJ[e.subj].c);CTX.tcol.dust.set(SUBJ[e.subj].c);CTX.tcol.glow.set(SUBJ[e.subj].c)}
   buildTabs();buildLvls();buildSceneRows();}
  loadExp(e.id)}
-function buildGuide(def){buildLesson(def);const g=GUIDE[def.id],el=$('#guide');if(!el)return;if(!g){el.innerHTML='';return}
- el.innerHTML=`<h3>✦ <span>${LANG==='fa'?'این را امتحان کنید':'Try this'}</span></h3><ul>${g[LANG].map(x=>`<li>${x}</li>`).join('')}</ul><span class="model">${g.q?(LANG==='fa'?'مدل کمی: اعداد از حل معادله‌اند':'Quantitative: numbers come from the equations'):(LANG==='fa'?'مدل کیفی: برای شهود، نه اندازه‌گیری':'Qualitative: for intuition, not measurement')}</span>`}
+function buildGuide(def){buildLesson(def);buildLab(def);const g=GUIDE[def.id],el=$('#guide');if(!el)return;if(!g){el.innerHTML='';return}
+ el.innerHTML=(LAB[def.id]?'':`<h3>✦ <span>${LANG==='fa'?'این را امتحان کنید':'Try this'}</span></h3><ul>${g[LANG].map(x=>`<li>${x}</li>`).join('')}</ul>`)+`<span class="model">${g.q?(LANG==='fa'?'مدل کمی: اعداد از حل معادله‌اند':'Quantitative: numbers come from the equations'):(LANG==='fa'?'مدل کیفی: برای شهود، نه اندازه‌گیری':'Qualitative: for intuition, not measurement')}</span>`}
 let CHART_ON=store.get('chart',innerWidth>820);
 function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&&CUR.def.chart);btn.disabled=!has;btn.classList.toggle('on',has&&CHART_ON);box.hidden=!(has&&CHART_ON);$('#csvBtn').disabled=!has;if(box.hidden)return;
- const c=CUR.def.chart(CUR.S),cv=$('#chartCv'),r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;
+ const c=CUR.def.chart(CUR.S);c.lines=c.lines.concat(ghosts(CUR.def.id));const cv=$('#chartCv'),r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;
  const x=cv.getContext('2d');x.scale(r,r);x.direction='ltr';x.font='10px "JetBrains Mono",Vazirmatn,monospace';
  const all=c.lines.flatMap(l=>l.pts);let x0=Infinity,x1=-Infinity,y0=c.y0??Infinity,y1=-Infinity;for(const[a,b]of all){if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
  if(!all.length){x0=0;x1=1;y0=0;y1=1}if(x1-x0<1e-9)x1=x0+1;if(y1-y0<1e-9)y1=y0+1;
@@ -40,7 +40,7 @@ function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&
  x.textAlign='right';x.fillText(n(y1),m.l-3,m.t+3);x.fillText(n(y0),m.l-3,h-m.b);
  x.textAlign='left';x.fillText(n(x0),m.l,h-3);x.textAlign='right';x.fillText(n(x1)+'  '+(c.x||''),w-m.r,h-3);
  x.textAlign='left';x.fillText(c.y||'',m.l+4,10);
- for(const l of c.lines){x.strokeStyle=x.fillStyle=l.color;x.lineWidth=1.6;if(l.dots){for(const[a,b]of l.pts)x.fillRect(X(a)-1.5,Y(b)-1.5,3,3);continue}
+ for(const l of c.lines){x.strokeStyle=x.fillStyle=l.color;x.lineWidth=1.6;x.setLineDash(l.dash||[]);if(l.dots){for(const[a,b]of l.pts)x.fillRect(X(a)-1.5,Y(b)-1.5,3,3);continue}
   x.beginPath();l.pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke()}
  $('#chartLg').innerHTML=c.lines.filter(l=>l.name).map(l=>`<span><i style="background:${l.color}"></i>${L(l.name)}</span>`).join('')}
 function setPaused(v){PLAY.paused=v;const b=$('#pauseBtn');b.textContent=v?'▶':'⏸';b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));$('#stepBtn').disabled=!v}

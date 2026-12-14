@@ -1,0 +1,125 @@
+/* ---------- guided lab: steps, record table, A/B comparison, multiple-choice questions ---------- */
+const near=(a,b,e=.05)=>Math.abs(a-b)<=e;
+const T2=(fa,en)=>({fa,en});
+/* question: (text, correct index, [[option, feedback], ...]) */
+const Q=(q,a,o)=>({q,a,o:o.map(([t,f])=>({t,f}))});
+const col=(fa,en,v)=>({h:{fa,en},v});
+const IND_N={php:T2('فنول‌فتالئین','phenolphthalein'),btb:T2('برموتیمول آبی','bromothymol blue'),mo:T2('متیل نارنجی','methyl orange')};
+const RULE_N={left:T2('چپ','left'),right:T2('راست','right'),mid:T2('میانی','midpoint'),trap:T2('ذوزنقه','trapezoid')};
+const LAB={
+proj:{ghost:0,
+ cols:[col('θ°','θ°',S=>S.p.ang),col('v₀','v₀',S=>S.p.v0),col('g','g',S=>+S.p.grav),col('باد','wind',S=>S.p.wind),col('برد m','range m',S=>+S.pR.toFixed(2)),col('اوج m','apex m',S=>+S.pH.toFixed(2)),col('زمان s','time s',S=>+S.pT.toFixed(2))],
+ steps:[
+  [T2('باد 0، جاذبه‌ی زمین، θ=30° بگذارید و «ثبت» کنید.','Wind 0, Earth gravity, θ=30°: press Record.'),r=>r.some(x=>x.p.ang===30&&x.p.wind===0&&+x.p.grav===9.81)],
+  [T2('فقط θ را 60° کنید و دوباره ثبت کنید.','Change only θ to 60° and record again.'),r=>r.some(x=>x.p.ang===60&&x.p.wind===0&&+x.p.grav===9.81&&r.some(y=>y.p.ang===30&&y.p.v0===x.p.v0&&y.p.wind===0&&+y.p.grav===9.81))],
+  [T2('دو ردیف را با A و B مقایسه کنید: برد، اوج و زمان.','Mark the two rows A and B and compare range, apex and time.'),(r,s)=>s.length===2&&s.map(i=>r[i].p.ang).sort().join()==='30,60'],
+  [T2('جاذبه را روی ماه بگذارید و یک ردیف ثبت کنید.','Switch gravity to the Moon and record a row.'),r=>r.some(x=>+x.p.grav===1.62)]],
+ quiz:[
+  Q(T2('بی‌باد و روی زمین هم‌سطح، برد 30° و 60° با تندی برابر چگونه است؟','With no wind on level ground, how do the ranges at 30° and 60° compare at equal speed?'),1,[
+   [T2('60° دورتر می‌رود','60° goes farther'),T2('بالاتر و طولانی‌تر می‌رود، اما تندی افقی‌اش کمتر است.','It flies higher and longer but moves more slowly sideways.')],
+   [T2('برابرند','They are equal'),T2('درست: sin60° = sin120°.','Right: sin60° = sin120°.')],
+   [T2('30° دورتر می‌رود','30° goes farther'),T2('تندی افقی بیشتر است، اما زمان پرواز کمتر.','It is faster sideways but in the air for less time.')]]),
+  Q(T2('اگر v₀ دو برابر شود (بی‌باد)، برد چند برابر می‌شود؟','If v₀ doubles (no wind), the range is multiplied by?'),2,[
+   [T2('2','2'),T2('هم تندی افقی دو برابر می‌شود و هم زمان پرواز.','Both the horizontal speed and the flight time double.')],
+   [T2('√2','√2'),T2('برد با v₀² متناسب است.','Range is proportional to v₀².')],
+   [T2('4','4'),T2('درست: R متناسب با v₀² است.','Right: R is proportional to v₀².')]]),
+  Q(T2('شتاب گلوله در اوج مسیر (بی‌باد) چیست؟','What is the acceleration at the top of the path (no wind)?'),0,[
+   [T2('g رو به پایین','g downward'),T2('درست: فقط سرعت عمودی صفر است.','Right: only the vertical velocity is zero.')],
+   [T2('صفر','Zero'),T2('سرعت عمودی صفر است، نه شتاب.','The vertical velocity is zero, not the acceleration.')],
+   [T2('افقی','Horizontal'),T2('بی‌باد هیچ شتاب افقی نداریم.','Without wind there is no horizontal acceleration.')]])]},
+titration:{ghost:0,
+ cols:[col('اسید','acid',S=>({strong:'HCl',acetic:'CH₃COOH',weak:'HCN'})[S.p.acid]),col('شناساگر','indicator',S=>IND_N[S.p.ind]),col('NaOH mL','NaOH mL',S=>+(+S.p.V).toFixed(1)),col('pH','pH',S=>+S.pH.toFixed(2))],
+ steps:[
+  [T2('استیک اسید، حجم 12.5 mL: ثبت کنید و pH را با pKa بسنجید.','Acetic acid at 12.5 mL: record, then compare pH with pKa.'),r=>r.some(x=>x.p.acid==='acetic'&&near(x.p.V,12.5))],
+  [T2('همان اسید در 25 mL (هم‌ارزی) را ثبت کنید.','Record the same acid at 25 mL (equivalence).'),r=>r.some(x=>x.p.acid==='acetic'&&near(x.p.V,25))],
+  [T2('اسید قوی (HCl) در 25 mL را ثبت کنید.','Record the strong acid (HCl) at 25 mL.'),r=>r.some(x=>x.p.acid==='strong'&&near(x.p.V,25))],
+  [T2('دو ردیف 25 mL را A و B کنید و pH و منحنی‌ها را مقایسه کنید.','Mark the two 25 mL rows A and B and compare pH and curves.'),(r,s)=>s.length===2&&s.every(i=>near(r[i].p.V,25))&&r[s[0]].p.acid!==r[s[1]].p.acid]],
+ quiz:[
+  Q(T2('در نقطه‌ی هم‌ارزی استیک اسید با NaOH، pH چگونه است؟','At the equivalence point of acetic acid with NaOH, the pH is?'),2,[
+   [T2('دقیقاً 7','Exactly 7'),T2('7 برای اسید قوی و باز قوی است.','7 applies to a strong acid with a strong base.')],
+   [T2('کمتر از 7','Below 7'),T2('اسید مصرف شده و استات، که باز ضعیف است، مانده.','The acid is used up; what remains is acetate, a weak base.')],
+   [T2('بیشتر از 7','Above 7'),T2('درست: استات باز ضعیف است.','Right: acetate is a weak base.')]]),
+  Q(T2('حجم هم‌ارزی HCN نسبت به HCl (غلظت و حجم برابر) چیست؟','Compared with HCl (same concentration and volume), the equivalence volume for HCN is?'),1,[
+   [T2('کمتر، چون ضعیف است','Smaller, since it is weak'),T2('قدرت اسید تعداد مول آن را عوض نمی‌کند.','Acid strength does not change the number of moles.')],
+   [T2('برابر','The same'),T2('درست: به مول اسید بستگی دارد.','Right: it depends on the moles of acid.')],
+   [T2('بیشتر','Larger'),T2('مول NaOH لازم همان مول اسید است.','The moles of NaOH needed equal the moles of acid.')]]),
+  Q(T2('برای تیتراسیون استیک اسید کدام شناساگر مناسب‌تر است؟','Which indicator suits the acetic acid titration?'),0,[
+   [T2('فنول‌فتالئین','Phenolphthalein'),T2('درست: بازه‌ی 8.2 تا 10 روی پرش pH است.','Right: its range 8.2–10 lies on the pH jump.')],
+   [T2('متیل نارنجی','Methyl orange'),T2('خیلی پیش از هم‌ارزی تغییر رنگ می‌دهد.','It changes colour long before equivalence.')],
+   [T2('فرقی ندارد','Any of them'),T2('شناساگر باید روی پرش pH تغییر رنگ دهد.','The indicator must change on the pH jump.')]])]},
+riemann:{ghost:0,
+ cols:[col('تابع','f',S=>({sin:'sin x',sq:'x²/4',cub:'x³/8 − x',exp:'e^(x/2)'})[S.p.fn]),col('قاعده','rule',S=>RULE_N[S.p.rule]),col('n','n',S=>S.p.n),col('a','a',S=>S.p.a),col('b','b',S=>S.p.b),
+  col('تقریب','approx.',(S,d)=>+d.approx(S).toFixed(4)),col('خطا','error',(S,d)=>+Math.abs(d.approx(S)-d.exact(S)).toFixed(4))],
+ steps:[
+  [T2('قاعده‌ی چپ با n=8 را ثبت کنید.','Record the left rule with n=8.'),r=>r.some(x=>x.p.rule==='left'&&x.p.n===8)],
+  [T2('فقط n را 16 کنید و ثبت کنید. خطا تقریباً چند برابر شد؟','Change only n to 16 and record. By what factor did the error change?'),r=>r.some(x=>x.p.rule==='left'&&x.p.n===16)],
+  [T2('قاعده‌ی میانی با n=16 را ثبت کنید.','Record the midpoint rule with n=16.'),r=>r.some(x=>x.p.rule==='mid'&&x.p.n===16)],
+  [T2('ردیف‌های چپ و میانی با n=16 را A و B کنید.','Mark the left and midpoint rows with n=16 as A and B.'),(r,s)=>s.length===2&&s.every(i=>r[i].p.n===16)&&s.map(i=>r[i].p.rule).sort().join()==='left,mid']],
+ quiz:[
+  Q(T2('برای تابع هموار، دو برابر کردن n خطای قاعده‌ی میانی را معمولاً تقریباً چه می‌کند؟','For a smooth function, doubling n usually changes the midpoint error to about?'),1,[
+   [T2('نصف','Half'),T2('نصف شدن، رفتار معمول قاعده‌ی چپ و راست است.','Halving is the usual behaviour of the left and right rules.')],
+   [T2('یک‌چهارم','A quarter'),T2('درست: خطا متناسب با 1/n² است.','Right: the error scales like 1/n².')],
+   [T2('بی‌تغییر','No change'),T2('تکه‌های باریک‌تر تقریب را بهتر می‌کنند.','Narrower slices improve the estimate.')]]),
+  Q(T2('برای تابع اکیداً صعودی، جمع چپ نسبت به انتگرال چگونه است؟','For a strictly increasing function, the left sum is?'),0,[
+   [T2('کمتر','Too small'),T2('درست: ارتفاع هر مستطیل کمترین مقدار تابع در آن تکه است.','Right: each height is the smallest value on its slice.')],
+   [T2('بیشتر','Too large'),T2('این درباره‌ی جمع راست درست است.','That is true of the right sum.')],
+   [T2('همیشه برابر','Always exact'),T2('فقط برای تابع ثابت همیشه برابر است.','It is always exact only for a constant.')]]),
+  Q(T2('مقدار ∫sin x از −1 تا 1 چیست؟','What is ∫sin x from −1 to 1?'),2,[
+   [T2('2','2'),T2('سهم زیر محور علامت منفی دارد.','Area below the axis counts as negative.')],
+   [T2('حدود 0.92','About 0.92'),T2('این مجموع قدرمطلق دو سطح است، نه انتگرال.','That is the total unsigned area, not the integral.')],
+   [T2('صفر','Zero'),T2('درست: دو سهم قرینه حذف می‌شوند.','Right: the two symmetric parts cancel.')]])]},
+moon:{ghost:1,
+ cols:[col('سن (روز)','age (d)',S=>+(+S.p.age).toFixed(1)),col('گره°','node°',S=>S.p.node),col('فاز','phase',(S,d)=>d.phase(S)),col('روشن ٪','lit %',S=>Math.round(S.o.lit*100)),col('β°','β°',S=>+S.o.beta.toFixed(2)),
+  col('گرفتگی','eclipse',S=>S.o.solar?T2('خورشیدی','solar'):S.o.lunar?T2('ماه','lunar'):T2('نیست','none'))],
+ steps:[
+  [T2('«روز در هر ثانیه» را 0 کنید؛ سن 14.8 و گره 90° را ثبت کنید.','Set days per second to 0; record age 14.8 with node 90°.'),r=>r.some(x=>near(x.p.age,14.8,.2)&&x.p.node===90)],
+  [T2('فقط گره را 180° کنید و ثبت کنید.','Change only the node to 180° and record.'),r=>r.some(x=>near(x.p.age,14.8,.2)&&x.p.node===180)],
+  [T2('این دو را A و B کنید: فاز یکی است؛ β چه فرقی دارد؟','Mark the two A and B: same phase, so how does β differ?'),(r,s)=>s.length===2&&s.every(i=>near(r[i].p.age,14.8,.2))&&s.map(i=>r[i].p.node).sort((a,b)=>a-b).join()==='90,180'],
+  [T2('تربیع اول (سن حدود 7.4) را ثبت کنید.','Record first quarter (age about 7.4).'),r=>r.some(x=>near(x.p.age,7.4,.3))]],
+ quiz:[
+  Q(T2('علت فازهای ماه چیست؟','What causes the phases of the Moon?'),1,[
+   [T2('سایه‌ی زمین','Earth’s shadow'),T2('سایه‌ی زمین فقط در ماه‌گرفتگی روی ماه می‌افتد.','Earth’s shadow reaches the Moon only in a lunar eclipse.')],
+   [T2('دیدن بخش‌های متفاوتی از نیمه‌ی روشن','Seeing different parts of the lit half'),T2('درست.','Right.')],
+   [T2('ابرهای زمین','Clouds on Earth'),T2('ابر دید را می‌گیرد، اما فاز نمی‌سازد.','Clouds block the view but do not make phases.')]]),
+  Q(T2('چرا هر ماه ماه‌گرفتگی نداریم؟','Why is there no lunar eclipse every month?'),2,[
+   [T2('ماه هر ماه کامل نمی‌شود','The Moon is not full every month'),T2('تقریباً در هر دوره یک ماه کامل داریم.','There is a full Moon in practically every cycle.')],
+   [T2('زمین گاهی سایه ندارد','Earth sometimes has no shadow'),T2('زمین همیشه در سوی مخالف خورشید سایه دارد.','Earth always casts a shadow away from the Sun.')],
+   [T2('مدار ماه حدود 5° کج است','The lunar orbit is tilted about 5°'),T2('درست: ماه بیشتر وقت‌ها بالا یا پایین سایه می‌گذرد.','Right: the Moon usually passes above or below the shadow.')]]),
+  Q(T2('در تربیع اول چه بخشی از قرص ماه روشن دیده می‌شود؟','How much of the disc looks lit at first quarter?'),0,[
+   [T2('نیمی','Half'),T2('درست: k = (1 − cos90°)/2 = 0.5.','Right: k = (1 − cos90°)/2 = 0.5.')],
+   [T2('یک‌چهارم','A quarter'),T2('«تربیع» به ربع دوره اشاره دارد، نه ربع قرص.','“Quarter” refers to the cycle, not the disc.')],
+   [T2('همه','All'),T2('این ماه کامل است.','That is the full Moon.')]])]}
+};
+/* rows are kept per viewer; SEL holds the row indexes marked A and B */
+const DATA={},SEL={},ANS={},MAXROWS=20;
+const rowsOf=id=>DATA[id]||(DATA[id]=store.get('lab.'+id,[]));
+const selOf=id=>SEL[id]||(SEL[id]=[]);
+const txt=v=>v&&typeof v==='object'?v[LANG]:v;
+const ghosts=id=>!LAB[id]?[]:selOf(id).map((i,k)=>({name:T2('حالت '+'AB'[k],'State '+'AB'[k]),color:k?'#ff5ecf':'#ffffff',dash:[4,3],pts:rowsOf(id)[i]?.line||[]}));
+function record(){const d=CUR.def,l=LAB[d.id],S=CUR.S;if(!S||!l)return;const rows=rowsOf(d.id);
+ if(rows.length>=MAXROWS){rows.shift();SEL[d.id]=selOf(d.id).filter(i=>i).map(i=>i-1)}
+ rows.push({p:{...S.p},v:l.cols.map(c=>c.v(S,d)),line:d.chart(S).lines[l.ghost].pts.map(([x,y])=>[+x.toFixed(3),+y.toFixed(3)])});
+ store.set('lab.'+d.id,rows);buildLab(d)}
+function labCSV(){const id=CUR.def.id,l=LAB[id],cell=v=>/[",\n]/.test(v=String(txt(v)))?'"'+v.replace(/"/g,'""')+'"':v;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[l.cols.map(c=>c.h),...rowsOf(id).map(r=>r.v)].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
+ a.download='trilab-'+id+'-table.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function mark(id,i){const s=selOf(id),k=s.indexOf(i);if(k>=0)s.splice(k,1);else{if(s.length===2)s.shift();s.push(i)}buildLab(CUR.def)}
+function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)return;const id=def.id,rows=rowsOf(id),sel=selOf(id),fa=LANG==='fa';
+ const add=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined){e.textContent=text;if((tag==='td'||tag==='button')&&!/[\u0600-\u06FF]/.test(text))e.dir='ltr'}if(cls)e.className=cls;p.appendChild(e);return e};
+ const btn=(p,text,fn,cls)=>{const b=add(p,'button',text,cls);b.type='button';b.onclick=fn;return b};
+ const table=()=>add(add(el,'div',undefined,'tw'),'table');
+ add(el,'h4','🧭 '+(fa?'گام‌به‌گام':'Step by step'));const ol=add(el,'ol');l.steps.forEach(([t,done])=>add(ol,'li',t[LANG],done(rows,sel)?'done':''));
+ add(el,'h4','📋 '+(fa?'جدول داده':'Data table'));const acts=add(el,'div',undefined,'acts');
+ btn(acts,fa?'ثبت حالت فعلی':'Record',record,'rec');
+ if(rows.length){btn(acts,'CSV',labCSV);
+  btn(acts,fa?'حذف آخرین':'Delete last',()=>{rows.pop();SEL[id]=selOf(id).filter(i=>i<rows.length);store.set('lab.'+id,rows);buildLab(def)});
+  btn(acts,fa?'پاک کردن جدول':'Clear table',()=>{rows.length=0;SEL[id]=[];store.set('lab.'+id,rows);buildLab(def)});
+  const tb=table(),head=add(tb,'tr');add(head,'th','A/B');l.cols.forEach(c=>add(head,'th',c.h[LANG]));
+  rows.forEach((r,i)=>{const tr=add(tb,'tr',undefined,sel.includes(i)?'sel':''),k=sel.indexOf(i);btn(add(tr,'td'),k<0?'+':'AB'[k],()=>mark(id,i),'pick');r.v.forEach(v=>add(tr,'td',String(txt(v))))})}
+ if(sel.length===2){add(el,'h4','⚖️ '+(fa?'مقایسه‌ی دو حالت':'Compare two states'));const tb=table(),h=add(tb,'tr');['','A','B','B − A'].forEach(x=>add(h,'th',x));
+  const[a,b]=sel.map(i=>rows[i]);l.cols.forEach((c,j)=>{const tr=add(tb,'tr'),x=a.v[j],y=b.v[j],d=String(txt(x))!==String(txt(y))?'diff':'';add(tr,'th',c.h[LANG]);add(tr,'td',String(txt(x)),d);add(tr,'td',String(txt(y)),d);
+   add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
+  add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
+ add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));l.quiz.forEach((q,n)=>{const box=add(el,'div');add(box,'p',(n+1)+'. '+q.q[LANG]);const opts=add(box,'div',undefined,'opts'),got=ANS[id+n];
+  q.o.forEach((o,k)=>btn(opts,o.t[LANG],()=>{ANS[id+n]=k;buildLab(def)},got===k?(k===q.a?'ok':'no'):''));
+  if(got!==undefined)add(box,'p',(got===q.a?'✓ ':'✗ ')+q.o[got].f[LANG],'fb').setAttribute('role','status')})}
