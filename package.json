@@ -6,7 +6,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/physics.js && node tests/thermo.js && node tests/calculus.js && node tests/probability.js && node tests/smoke.js"
+    "test": "node tests/physics.js && node tests/thermo.js && node tests/calculus.js && node tests/probability.js && node tests/optics_acid.js && node tests/smoke.js"
   },
   "dependencies": {
     "three": "0.160.0",

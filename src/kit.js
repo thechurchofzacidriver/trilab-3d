@@ -2,8 +2,8 @@
 let QUERY='',BRANCH='all';
 /* second menu level: subject -> branch. Add new experiment ids here. */
 const BRANCHES={math:[['algebra','جبر و توابع','Algebra',['wave']],['calculus','حسابان','Calculus',['derivative','riemann','heat']],['linalg','جبر خطی','Linear algebra',['matrix']],['geometry','هندسه','Geometry',['knot','calabi']],['trig','مثلثات','Trigonometry',['unitcircle']],['prob','احتمال','Probability',['galton','montecarlo']],['dynamics','دینامیک و آشوب','Dynamics & chaos',['lorenz','logistic']]],
- phys:[['mech','مکانیک','Mechanics',['proj','pend','kepler','galaxy']],['thermo','ترمودینامیک','Thermodynamics',['gas','carnot','entropy']],['em','الکترومغناطیس','Electromagnetism',['efield','lorentz','circuit']],['waves','موج و نور','Waves & light',['slit']],['modern','فیزیک مدرن','Modern',['tunnel','gw']]],
- chem:[['atom','اتم و تناوب','Atoms',['periodic','bohr','orbital']],['bond','پیوند و ساختار','Bonding',['mol','crystal']],['react','واکنش‌ها','Reactions',['equil','enzyme','grayscott']]]};
+ phys:[['mech','مکانیک','Mechanics',['proj','pend','kepler','galaxy']],['thermo','ترمودینامیک','Thermodynamics',['gas','carnot','entropy']],['em','الکترومغناطیس','Electromagnetism',['efield','lorentz','circuit']],['waves','موج و نور','Waves & light',['refraction','lens','slit']],['modern','فیزیک مدرن','Modern',['tunnel','gw']]],
+ chem:[['atom','اتم و تناوب','Atoms',['periodic','bohr','orbital']],['bond','پیوند و ساختار','Bonding',['mol','crystal']],['acid','اسید و باز','Acids & bases',['titration']],['react','واکنش‌ها','Reactions',['equil','enzyme','grayscott']]]};
 const inBranch=e=>BRANCH==='all'||!!BRANCHES[e.subj].find(b=>b[0]===BRANCH)?.[3].includes(e.id);
 function buildBranches(){const el=$('#brs');el.innerHTML='';[['all',t('all'),t('all')],...BRANCHES[SUBJCUR]].forEach(([id,fa,en])=>{const b=document.createElement('button');b.className='chip'+(BRANCH===id?' on':'');b.textContent=LANG==='fa'?fa:en;b.onclick=()=>{BRANCH=id;buildCards()};el.appendChild(b)})}
 /* lesson text: content/<id>.<lang>.md, "## heading" sections, "? question" / "= answer" pairs */
