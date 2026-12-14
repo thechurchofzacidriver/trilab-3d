@@ -10,7 +10,7 @@ const L=o=>o[LANG]??o.en;
 const LVLS=[{fa:'دبیرستان',en:'High School'},{fa:'کارشناسی',en:'Undergraduate'},{fa:'تحصیلات تکمیلی',en:'Graduate'},{fa:'مرز دانش',en:'Frontier'}];
 const LVC=['#3ddc97','#59a8ff','#ffc247','#ff5ecf'];
 const I18N={
-brand:{fa:'سه‌آزمایش',en:'TriLab 3D'},sub:{fa:'ریاضی · فیزیک · شیمی — سه‌بعدی و آوایی',en:'Math · Physics · Chemistry — 3D & sonified'},
+brand:{fa:'پدیدار',en:'TriLab 3D'},sub:{fa:'آزمایشگاه سه‌بعدی علوم — ریاضی · فیزیک · شیمی',en:'Math · Physics · Chemistry — 3D & sonified'},
 all:{fa:'همه',en:'All'},params:{fa:'پارامترهای آزمایش',en:'Experiment parameters'},scene:{fa:'صحنه، نور و کیفیت',en:'Scene, light & quality'},
 music:{fa:'موسیقی و نت‌ها',en:'Music & notes'},reset:{fa:'بازنشانی',en:'Reset'},rand:{fa:'تصادفی',en:'Random'},png:{fa:'PNG',en:'PNG'},
 loading:{fa:'در حال آماده‌سازی آزمایشگاه…',en:'Preparing the laboratory…'},
