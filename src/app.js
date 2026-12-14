@@ -17,6 +17,7 @@ loading:{fa:'در حال آماده‌سازی آزمایشگاه…',en:'Prepar
 errT:{fa:'موتور سه‌بعدی بارگذاری نشد',en:'3D engine failed to load'},
 errB:{fa:'اتصال اینترنت یا WebGL را بررسی کنید؛ فهرست و توضیحات آزمایش‌ها همچنان در دسترس است.',en:'Check your connection or WebGL support; experiment list and notes remain available.'},
 retry:{fa:'تلاش دوباره',en:'Retry'},
+hintTouch:{fa:'<b>یک انگشت</b> چرخش · <b>دو انگشت</b> زوم · <b>لمس</b> برهم‌کنش',en:'<b>One finger</b> orbit · <b>Pinch</b> zoom · <b>Tap</b> interact'},
 hint:{fa:'<b>درگ</b> چرخش · <b>اسکرول</b> زوم · <b>کلیک</b> برهم‌کنش · کلیدهای <b>A–K</b> نت‌ها · <b>Space</b> کنش اصلی',en:'<b>Drag</b> orbit · <b>Scroll</b> zoom · <b>Click</b> interact · Keys <b>A–K</b> notes · <b>Space</b> main action'},
 foot:{fa:'از دبیرستان تا مرز دانش — هر رویداد علمی یک <b>نت</b> می‌نوازد. کلیدها: <b>M</b> صدا، <b>L</b> زبان، <b>R</b> بازنشانی',en:'From high school to the frontier — every scientific event plays a <b>note</b>. Keys: <b>M</b> sound, <b>L</b> language, <b>R</b> reset'},
 sndOn:{fa:'صدا روشن',en:'Sound on'},sndOff:{fa:'صدا خاموش',en:'Muted'},
@@ -71,7 +72,7 @@ const EXPS=[];
 const PALS={aurora:['#312e81','#b06bff','#38c8ff','#3fe0a0'],sunset:['#3b0f3f','#ff5ecf','#ffc247','#fff3d6'],ocean:['#0a1a4f','#1f7dff','#38c8ff','#e8f6ff']};
 
 /* ================= MATH ================= */
-EXPS.push({id:'wave',subj:'math',lvl:0,floorY:-3.4,cam:{p:[13,10,13],t:[0,0,0]},
+EXPS.push({id:'wave',subj:'math',lvl:0,glow:.3,floorY:-3.4,cam:{p:[13,10,13],t:[0,0,0]},
 name:{fa:'دریای توابع',en:'Sea of Functions'},tag:{fa:'سطح z = f(x,y) با موج و باران نت',en:'Surface z = f(x,y) with ripples & note-rain'},
 desc:{fa:'نمودار سه‌بعدی تابع دومتغیره را ببینید: دامنه و بسامد را تغییر دهید و با کلیک روی سطح، موج موضعی و نت متناسب با ارتفاع بسازید. «باران نت‌ها» موج‌های تصادفی را به موسیقی تبدیل می‌کند.',en:'See a two-variable function in 3D: change amplitude and frequencies, click the surface to launch a local ripple and a note pitched by height. "Note rain" turns random ripples into music.'},
 formula:'z = A·sin(ω<sub>x</sub>x + t)·cos(ω<sub>y</sub>y + 0.8t) + Σ ripples',
@@ -611,7 +612,8 @@ function toast(html){const d=document.createElement('div');d.className='toast';d
  while(toastsEl.children.length>3)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),3300)}
 const toastNote=(name,label)=>toast(`<span class="tn">♪</span><bdi>${name}</bdi><span>${L(label)}</span>`);
 let hintTO=null;
-function showHint(){const h=$('#hint');h.innerHTML=t('hint');h.classList.remove('hide');clearTimeout(hintTO);hintTO=setTimeout(()=>h.classList.add('hide'),6500)}
+const hintKey=()=>matchMedia('(pointer:coarse)').matches?'hintTouch':'hint';
+function showHint(){const h=$('#hint');h.innerHTML=t(hintKey());h.classList.remove('hide');clearTimeout(hintTO);hintTO=setTimeout(()=>h.classList.add('hide'),6500)}
 
 /* ---------- generic control rows ---------- */
 function makeRow(p,val,cb){const row=document.createElement('div');row.className='prow';
@@ -729,7 +731,7 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
  $$('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
  buildTabs();buildLvls();buildSceneRows();buildMusicRows();buildPiano();kitLang();
  if(CUR){buildCards();buildInfo();buildParams()}
- $('#hint').innerHTML=t('hint')}
+ $('#hint').innerHTML=t(hintKey())}
 function setLang(l){LANG=l;store.set('lang',l);applyLang()}
 
 /* ---------- three.js boot ---------- */
