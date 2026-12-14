@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
  ok(Math.abs(r[0].v[4]-11*11*Math.sin(Math.PI/3)/9.81)<.01,'range does not match formula: '+r[0].v[4]);
  /* the flying ball lands where the prediction says */
  await set('جاذبه','9.81');await pg.click('#paramRows button >> nth=0');await step(90);
- const reads=await pg.$$eval('#reads .rv',x=>x.map(e=>e.textContent));await pg.click('#paramRows button >> nth=1');await set('زاویه',59);await set('زاویه',60);
+ const reads=await pg.$$eval('#reads .rv',x=>x.map(e=>e.textContent));await pg.click('#paramRows button >> nth=1');await set('زاویه',59);await set('زاویه',60);await pg.waitForTimeout(400);
  const after=await pg.$$eval('#reads .rv',x=>x.map(e=>e.textContent));ok(parseFloat(after[3])===parseFloat(after[0]),'landing '+after[3]+' vs predicted '+after[0]);
 
  await open(2,'تیتراسیون');await set('حجم',12.5);await rec();await set('حجم',25);await rec();await set('اسید','strong');await set('حجم',25);await rec();await mark(1,2);await all('titration');
@@ -37,4 +37,6 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
  const [d]=await Promise.all([pg.waitForEvent('download'),pg.click('#lab button:text-is("CSV")')]);ok(!/NaN|undefined|\[object/.test(fs.readFileSync(await d.path(),'utf8')),'table CSV');
  await pg.keyboard.press('Escape');await pg.evaluate(()=>document.activeElement.blur());await pg.keyboard.press('KeyL');await step(2);
  ok(await pg.$eval('#lab h4',e=>e.textContent.includes('Step by step')),'English lab');ok(!/[؀-ۿ]/.test(await pg.textContent('#lab')),'Persian text left in English lab');
+ /* live values that wrap must not push the lesson down */
+ await open(0,'لورنتس');const tops=new Set();for(let k=0;k<6;k++){for(const v of['1 , 1 , 1','-12.34 , -15.67 , 40.21']){tops.add(await pg.evaluate(v=>{const c=document.querySelector('#reads .rv');c.textContent=v;return document.querySelector('#guide').offsetTop},v))}}ok(tops.size===1,'layout jumps '+[...tops]);
  console.log('lab:',errs.length,'errors');errs.forEach(e=>console.log(e));await b.close();process.exit(errs.length?1:0)})();
