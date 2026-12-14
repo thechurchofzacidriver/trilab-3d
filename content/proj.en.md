@@ -17,7 +17,10 @@ Horizontal and vertical motion are independent: constant velocity across, accele
 = It is longer, since g is smaller.
 
 ## Limits of the model
-There is no air resistance, and wind is only a constant horizontal acceleration. Launch and landing are at the same height.
+- Assumptions: point projectile, flat ground, constant g, launch and landing at the same height.
+- There is no air resistance, and wind is only a constant horizontal acceleration.
+- Up to the first landing the path is the exact constant-acceleration solution.
+- Bounces after landing and the size of the target are illustrative.
 
 ## Further reading
 Halliday, Resnick & Krane, Physics: motion in two dimensions

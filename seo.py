@@ -39,8 +39,8 @@ def md(t):
 
 def ld(d): return '<script type="application/ld+json">'+json.dumps(d,ensure_ascii=False).replace('<','\\u003c')+'</script>'
 
-def page(e,lang,text,date):
-    fa=lang=='fa'; i=e['id']; url=lambda l:f"{SITE}x/{i}{'' if l=='fa' else '.en'}.html"
+def page(e,lang,text,date,who=None):
+    fa=lang=='fa'; rev=('بازبینی دبیر: ' if fa else 'Teacher review: ')+(who or ('بازبینی‌نشده' if fa else 'not reviewed yet')); i=e['id']; url=lambda l:f"{SITE}x/{i}{'' if l=='fa' else '.en'}.html"
     name,desc=e['name'][lang],e['desc'][lang]; subj=SUBJ[e['subj']][0 if fa else 1]
     brand='پدیدار · TriLab 3D' if fa else 'TriLab 3D'
     data={'@context':'https://schema.org','@type':'LearningResource','name':name,'description':desc,'url':url(lang),'inLanguage':lang,
@@ -55,7 +55,8 @@ def page(e,lang,text,date):
 <style>body{{max-width:44rem;margin:auto;padding:1.5rem;font:16px/1.9 Vazirmatn,system-ui,sans-serif;background:#05070f;color:#eef1ff}}a{{color:#38c8ff}}.go{{display:inline-block;border:1px solid #38c8ff;border-radius:10px;padding:.4rem 1rem}}</style></head>
 <body><nav><a href="../">{brand}</a> · <a href="{i}{'.en' if fa else ''}.html">{'English' if fa else 'فارسی'}</a></nav>
 <main><h1>{esc(name)}</h1><p>{esc(desc)}</p><p><a class="go" href="../#{i}">{'باز کردن آزمایش سه‌بعدی' if fa else 'Open the 3D experiment'}</a></p>
-{md(text)}</main>
+{md(text)}
+<p>{esc(rev)}</p></main>
 <footer><p>{'متن درس: CC BY-NC 4.0' if fa else 'Lesson text: CC BY-NC 4.0'} · <a href="{REPO}">GitHub</a> · <a href="mailto:{MAIL}">{MAIL}</a> · {date}</p></footer></body></html>'''
 
 def index_fallback(cat):
@@ -75,11 +76,12 @@ def write(R,out,src,content):
     if missing: raise SystemExit(f'seo.py: lessons missing for {missing}')
     try: date=subprocess.run(['git','log','-1','--format=%cs'],capture_output=True,text=True,check=True,cwd=R).stdout.strip()
     except Exception: date=datetime.date.today().isoformat()
+    who=json.loads((R/'data/reviewers.json').read_text(encoding='utf8'))
     (out/'x').mkdir(exist_ok=True); urls=[SITE]
     for e in cat:
         for l in ('fa','en'):
             f=f"x/{e['id']}{'' if l=='fa' else '.en'}.html"
-            (out/f).write_text(page(e,l,content[e['id']][l],date),encoding='utf8'); urls.append(SITE+f)
+            (out/f).write_text(page(e,l,content[e['id']][l],date,who.get(e['id'])),encoding='utf8'); urls.append(SITE+f)
     (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         +''.join(f'<url><loc>{u}</loc><lastmod>{date}</lastmod></url>\n' for u in urls)+'</urlset>\n',encoding='utf8')
     head=f'# پدیدار · TriLab 3D\n\n> Interactive 3D lab for math, physics, chemistry and astronomy: {len(cat)} experiments with Persian and English lessons. Code: PolyForm Noncommercial 1.0.0. Lessons: CC BY-NC 4.0. Commercial use: {MAIL}. Updated {date}.\n'

@@ -18,7 +18,10 @@ Half of the Moon is always lit; the phase is how much of that half we see. The l
 = Half of the disc.
 
 ## Limits of the model
-Circular orbit; the tilt is drawn three times larger and eclipse limits are approximate. Real eclipse dates are not predicted.
+- Orbits are circular and the cycle of phases is a fixed 29.53 days.
+- The orbit is tilted 5.1° but drawn three times steeper; sizes and distances are not to scale.
+- You set the node position yourself; it does not drift as the days pass.
+- Eclipse limits are approximate and real eclipse dates are not predicted.
 
 ## Further reading
 Any introductory astronomy textbook: “The Earth and the Moon”

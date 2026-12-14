@@ -18,7 +18,10 @@ Base of known concentration is added until the acid is just neutralised. An indi
 = Phenolphthalein.
 
 ## Limits of the model
-25 °C, ideal solution, concentrations instead of activities.
+- 25 °C (Kw = 10⁻¹⁴), ideal solution, concentrations instead of activities.
+- Ka is 1.75×10⁻⁵ for acetic acid and 6.2×10⁻¹⁰ for HCN; HCl is taken as fully dissociated.
+- pH comes from solving the charge balance numerically by bisection.
+- The indicator colour blend and the burette speed are illustrative.
 
 ## Further reading
 Any general chemistry textbook: “Acid–base equilibria”

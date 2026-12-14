@@ -18,7 +18,10 @@ Cut the interval into thin pieces and add up rectangles. The limit of the sum is
 = Usually midpoint.
 
 ## Limits of the model
-All pieces have equal width.
+- All slices have equal width.
+- Only four preset functions, with a from −4 to 0, b from 0.5 to 4 and n from 1 to 100.
+- The “exact” value comes from the antiderivative.
+- The 3D picture leaves a small gap between slices so they can be told apart.
 
 ## Further reading
 Any calculus textbook: “The integral”

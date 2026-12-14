@@ -31,6 +31,7 @@ const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
  await open(3,'فازهای');await set('روز در',0);await set('سن ماه',14.8);await set('جای گره',90);await rec();await set('جای گره',180);await rec();await mark(0,1);await set('سن ماه',7.4);await rec();await all('moon');
  r=await rows('moon');ok(r[0].v[5].en==='none'&&r[1].v[5].en==='lunar','eclipse cells');
 
+ ok((await pg.textContent('#guide .rev')).includes('بازبینی‌نشده'),'review label');
  await pg.click('#lab .opts button >> nth=0');ok(await pg.$eval('#lab .fb',e=>e.textContent.startsWith('✗')),'wrong answer feedback');
  await pg.click('#lab .opts button >> nth=1');ok(await pg.$eval('#lab .fb',e=>e.textContent.startsWith('✓')),'right answer feedback');
  const [d]=await Promise.all([pg.waitForEvent('download'),pg.click('#lab button:text-is("CSV")')]);ok(!/NaN|undefined|\[object/.test(fs.readFileSync(await d.path(),'utf8')),'table CSV');
