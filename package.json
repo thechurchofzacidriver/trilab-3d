@@ -2,7 +2,7 @@
   "name": "trilab-3d",
   "version": "0.2.0",
   "private": true,
-  "description": "Interactive 3D lab for math, physics and chemistry (Persian / English)",
+  "description": "Interactive 3D lab for math, physics, chemistry and astronomy (Persian / English)",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "python3 build.py",

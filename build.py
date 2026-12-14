@@ -26,7 +26,11 @@ for name,weights,subs in [('vazirmatn',(400,500,700,800),('arabic','latin')),('s
             b=base64.b64encode((pkg(name)/'files'/m[1]).read_bytes()).decode()
             css+=re.sub(r'src:[^;]+;',f"src:url(data:font/woff2;base64,{b}) format('woff2');",block)+'\n'
 html=read('src/template.html').replace('<style>','<style>\n'+css,1).replace('/*APP*/',js.replace('</script','<\\/script'))
-(R/'dist').mkdir(exist_ok=True); (R/'dist/index.html').write_text(html,encoding='utf8')
+(R/'dist').mkdir(exist_ok=True)
+import seo
+cat,date,site_ld,fallback=seo.write(R,R/'dist',read('src/app.js')+exps,content)
+html=html.replace('</head>',site_ld+'\n</head>',1).replace('<main>',fallback+'\n<main>',1).replace('__UPDATED__',date)
+(R/'dist/index.html').write_text(html,encoding='utf8')
 import shutil
 for f in (R/'assets').glob('*'): shutil.copy(f,R/'dist'/f.name)
 # experiment counts, read by the books page
@@ -36,5 +40,6 @@ n['total']=sum(n.values())
 kit,app_src=read('src/kit.js'),read('src/app.js')
 js_data=kit[kit.index('const BRANCHES='):kit.index(']]};',kit.index('const BRANCHES='))+4]+'\n'+re.search(r'const SUBJ=\{.*?\}\};',app_src)[0]
 n.update(json.loads(subprocess.run(['node','-e',js_data+';console.log(JSON.stringify({subjects:Object.entries(SUBJ).map(([id,v])=>({id,fa:v.fa,en:v.en,c:v.c})),branches:Object.entries(BRANCHES).flatMap(([s,l])=>l.map(b=>({s,fa:b[1],en:b[2]})))}))'],capture_output=True,text=True,check=True).stdout))
+assert n['total']==len(cat),'catalog and stats disagree'
 (R/'dist/stats.json').write_text(json.dumps(n,ensure_ascii=False),encoding='utf8'); print(n)
 print(len(html)//1024,'KB,',len(content),'lessons')

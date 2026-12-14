@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>پدیدار | TriLab 3D — ریاضی · فیزیک · شیمی · نجوم</title>
-<meta name="description" content="آزمایشگاه سه‌بعدی و تعاملی ریاضی، فیزیک و شیمی، با متن درس فارسی.">
+<meta name="description" content="آزمایشگاه سه‌بعدی و تعاملی ریاضی، فیزیک، شیمی و نجوم، با متن درس فارسی و انگلیسی.">
+<link rel="canonical" href="https://thechurchofzacidriver.github.io/trilab-3d/">
 <meta property="og:type" content="website"><meta property="og:locale" content="fa_IR">
 <meta property="og:title" content="پدیدار | TriLab 3D">
-<meta property="og:description" content="آزمایشگاه سه‌بعدی و تعاملی ریاضی، فیزیک و شیمی، با متن درس فارسی.">
+<meta property="og:description" content="آزمایشگاه سه‌بعدی و تعاملی ریاضی، فیزیک، شیمی و نجوم، با متن درس فارسی و انگلیسی.">
 <meta property="og:url" content="https://thechurchofzacidriver.github.io/trilab-3d/">
 <meta property="og:image" content="https://thechurchofzacidriver.github.io/trilab-3d/og.png?v=3">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -87,7 +88,7 @@ main{position:relative;z-index:5;display:grid;grid-template-columns:282px minmax
 .hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(7,10,22,.78);border:1px solid var(--line2);border-radius:99px;padding:7px 16px;font-size:11.5px;color:var(--mut);white-space:nowrap;transition:opacity .8s;backdrop-filter:blur(8px);max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .hint.hide{opacity:0}
 .hint b{color:var(--acc)}
-.toasts{position:absolute;bottom:14px;inset-inline-start:14px;z-index:7;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toasts{position:absolute;bottom:56px;inset-inline-start:14px;z-index:7;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .toast{display:flex;align-items:center;gap:8px;background:rgba(9,13,28,.88);border:1px solid var(--acc);border-radius:11px;padding:6px 12px;font-size:12px;box-shadow:0 0 18px -6px var(--acc);animation:tin .3s ease,tout .5s ease 2.6s forwards;max-width:290px}
 .toast .tn{color:var(--acc);font-size:15px}
 .toast bdi{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber)}
@@ -201,6 +202,7 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line2);border-ra
 .model{display:inline-block;margin-top:8px;font-size:11px;border:1px solid var(--line2);border-radius:8px;padding:2px 9px;color:var(--mut)}
 @media(max-width:820px){.chart{width:min(260px,82%);bottom:46px}.stage .chart canvas{height:96px}.fps{display:none}.playbar{top:10px}}
 .brs{border-bottom:1px solid var(--line2);padding-bottom:8px}
+.about{font-size:11px;color:var(--mut);text-align:center;line-height:2}.about a{color:var(--acc)}
 .lesson:empty{display:none}.lesson{font-size:12.5px;line-height:1.9;color:var(--mut)}
 .lesson details.ls{border-top:1px solid var(--line2);padding:5px 0}.lesson summary{cursor:pointer;color:var(--txt);font-weight:700}
 .lesson details.qa summary{font-weight:500}.lesson ul{padding-inline-start:18px}.lesson p{margin:5px 0}
@@ -263,6 +265,11 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line2);border-ra
       <div class="piano" id="piano"></div>
     </div>
     <div class="foot" id="foot"></div>
+    <div class="about" dir="ltr">TriLab 3D · thechurchofzacidriver · __UPDATED__<br>
+      <a href="https://github.com/thechurchofzacidriver/trilab-3d" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/thechurchofzacidriver/trilab-3d/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial</a> ·
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> ·
+      <a href="mailto:roodgoli@gmail.com">roodgoli@gmail.com</a></div>
   </div></aside>
 </main>
 <script>/*APP*/</script>

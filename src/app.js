@@ -702,8 +702,8 @@ function disposeGroup(){if(!CTX)return;const g=CTX.grp;
 function noPickLines(){CTX.grp.traverse(o=>{if(o.isLine)o.raycast=()=>{}})}
 function loadExp(id){const def=EXPS.find(e=>e.id===id);if(!def)return;
  if(CTX&&CUR&&CUR.S){CUR.def.dispose?.(CUR.S);disposeGroup()}
- CUR={def,S:null};LASTEXP[SUBJCUR]=id;store.set('lastExp',LASTEXP);
- buildCards();buildInfo();
+ CUR={def,S:null};LASTEXP[SUBJCUR]=id;try{history.replaceState(null,'','#'+id)}catch(e){}store.set('lastExp',LASTEXP);
+ buildCards();buildInfo();$('#stage>canvas')?.setAttribute('aria-label',def.name[LANG]+': '+def.desc[LANG]);
  if(CTX){const S={p:getParams(def)};CUR.S=S;const C={T:CTX.T,g:CTX.grp,api:CTX.api};
   def.init(S,C);noPickLines();
   CTX.grid.position.y=def.floorY;CTX.glow.position.y=def.floorY+.02;
@@ -867,7 +867,9 @@ setInterval(()=>{if(!CUR||!CUR.S||!CTX)return;let rows;try{rows=CUR.def.read(CUR
 
 /* ---------- boot ---------- */
 $('#paramsFs').disabled=true;$('#sceneFs').disabled=true;
-const HASH=location.hash.slice(1);if(SUBJ[HASH])SUBJCUR=HASH;
+const HASH=location.hash.slice(1),LINKED=EXPS.find(e=>e.id===HASH);
+if(SUBJ[HASH])SUBJCUR=HASH;else if(LINKED){SUBJCUR=LINKED.subj;LASTEXP[SUBJCUR]=LINKED.id}
+addEventListener('hashchange',()=>{const e=EXPS.find(x=>x.id===location.hash.slice(1));if(e&&e.id!==CUR?.def.id)openExp(e)});
 document.body.dataset.subj=SUBJCUR;
 applyLang();syncSnd();
 CUR={def:EXPS.find(e=>e.id===(LASTEXP[SUBJCUR]||''))||EXPS.find(e=>e.subj===SUBJCUR),S:null};
