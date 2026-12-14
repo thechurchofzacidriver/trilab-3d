@@ -7,7 +7,7 @@ content={}
 for f in sorted((R/'content').glob('*.md')):
     i,lang,_=f.name.split('.'); content.setdefault(i,{})[lang]=f.read_text(encoding='utf8')
 data=f"const CONTENT={json.dumps(content,ensure_ascii=False)};\nconst ELEMENTS={read('data/elements.json')};\n"
-exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus','probtrig','optics_acid','fields2'))
+exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus','probtrig','optics_acid','fields2','mech2'))
 app=data+read('src/app.js').replace('/*EXPERIMENTS*/',exps).replace('/*KIT*/',read('src/kit.js'))
 entry=R/'.entry.js'; entry.write_text(app,encoding='utf8')
 js=subprocess.run(['npx','esbuild',str(entry),'--bundle','--minify','--format=iife','--charset=utf8'],capture_output=True,text=True,check=True,cwd=R).stdout
