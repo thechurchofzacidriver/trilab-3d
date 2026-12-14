@@ -1,0 +1,22 @@
+{
+  "name": "trilab-3d",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Interactive 3D lab for math, physics and chemistry (Persian / English)",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/physics.js && node tests/thermo.js && node tests/calculus.js && node tests/smoke.js"
+  },
+  "dependencies": {
+    "three": "0.160.0",
+    "periodic-table": "0.0.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "@fontsource/vazirmatn": "5.3.1",
+    "@fontsource/space-grotesk": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1"
+  }
+}

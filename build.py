@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Build dist/index.html: one self-contained, offline HTML file."""
+import base64,json,subprocess,pathlib,re
+R=pathlib.Path(__file__).parent
+read=lambda p:(R/p).read_text(encoding='utf8')
+content={}
+for f in sorted((R/'content').glob('*.md')):
+    i,lang,_=f.name.split('.'); content.setdefault(i,{})[lang]=f.read_text(encoding='utf8')
+data=f"const CONTENT={json.dumps(content,ensure_ascii=False)};\nconst ELEMENTS={read('data/elements.json')};\n"
+exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus'))
+app=data+read('src/app.js').replace('/*EXPERIMENTS*/',exps).replace('/*KIT*/',read('src/kit.js'))
+entry=R/'.entry.js'; entry.write_text(app,encoding='utf8')
+js=subprocess.run(['npx','esbuild',str(entry),'--bundle','--minify','--format=iife','--charset=utf8'],capture_output=True,text=True,check=True,cwd=R).stdout
+entry.unlink()
+def pkg(name):
+    for base in (R,R.parent):
+        d=base/'node_modules/@fontsource'/name
+        if d.exists(): return d
+    raise SystemExit('run: npm install')
+css=''
+for name,weights,subs in [('vazirmatn',(400,500,700,800),('arabic','latin')),('space-grotesk',(400,700),('latin',)),('jetbrains-mono',(400,700),('latin','greek'))]:
+    for w in weights:
+        for block in re.findall(r'@font-face\s*{.*?}',(pkg(name)/f'{w}.css').read_text(),re.S):
+            m=re.search(rf'files/({name}-({"|".join(subs)})-{w}-normal\.woff2)',block)
+            if not m: continue
+            b=base64.b64encode((pkg(name)/'files'/m[1]).read_bytes()).decode()
+            css+=re.sub(r'src:[^;]+;',f"src:url(data:font/woff2;base64,{b}) format('woff2');",block)+'\n'
+html=read('src/template.html').replace('<style>','<style>\n'+css,1).replace('/*APP*/',js.replace('</script','<\\/script'))
+(R/'dist').mkdir(exist_ok=True); (R/'dist/index.html').write_text(html,encoding='utf8')
+print(len(html)//1024,'KB,',len(content),'lessons')
