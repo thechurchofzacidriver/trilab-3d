@@ -7,7 +7,7 @@ content={}
 for f in sorted((R/'content').glob('*.md')):
     i,lang,_=f.name.split('.'); content.setdefault(i,{})[lang]=f.read_text(encoding='utf8')
 data=f"const CONTENT={json.dumps(content,ensure_ascii=False)};\nconst ELEMENTS={read('data/elements.json')};\n"
-exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus','probtrig','optics_acid','fields2','mech2','chem2'))
+exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus','probtrig','optics_acid','fields2','mech2','chem2','astro'))
 app=data+read('src/app.js').replace('/*EXPERIMENTS*/',exps).replace('/*KIT*/',read('src/kit.js'))
 entry=R/'.entry.js'; entry.write_text(app,encoding='utf8')
 js=subprocess.run(['npx','esbuild',str(entry),'--bundle','--minify','--format=iife','--charset=utf8'],capture_output=True,text=True,check=True,cwd=R).stdout
@@ -29,4 +29,7 @@ html=read('src/template.html').replace('<style>','<style>\n'+css,1).replace('/*A
 (R/'dist').mkdir(exist_ok=True); (R/'dist/index.html').write_text(html,encoding='utf8')
 import shutil
 for f in (R/'assets').glob('*'): shutil.copy(f,R/'dist'/f.name)
+# experiment counts, read by the books page
+n={s:len(re.findall(rf"subj:'{s}'",exps+read('src/app.js'))) for s in ('math','phys','chem','astro')}
+n['total']=sum(n.values()); (R/'dist/stats.json').write_text(json.dumps(n),encoding='utf8'); print(n)
 print(len(html)//1024,'KB,',len(content),'lessons')

@@ -10,7 +10,7 @@ const L=o=>o[LANG]??o.en;
 const LVLS=[{fa:'دبیرستان',en:'High School'},{fa:'کارشناسی',en:'Undergraduate'},{fa:'تحصیلات تکمیلی',en:'Graduate'},{fa:'مرز دانش',en:'Frontier'}];
 const LVC=['#3ddc97','#59a8ff','#ffc247','#ff5ecf'];
 const I18N={
-brand:{fa:'پدیدار',en:'TriLab 3D'},sub:{fa:'آزمایشگاه سه‌بعدی علوم — ریاضی · فیزیک · شیمی',en:'Math · Physics · Chemistry — 3D & sonified'},
+brand:{fa:'پدیدار',en:'TriLab 3D'},sub:{fa:'آزمایشگاه سه‌بعدی علوم — ریاضی · فیزیک · شیمی · نجوم',en:'Math · Physics · Chemistry · Astronomy — 3D & sonified'},
 all:{fa:'همه',en:'All'},params:{fa:'پارامترهای آزمایش',en:'Experiment parameters'},scene:{fa:'صحنه، نور و کیفیت',en:'Scene, light & quality'},
 music:{fa:'موسیقی و نت‌ها',en:'Music & notes'},reset:{fa:'بازنشانی',en:'Reset'},rand:{fa:'تصادفی',en:'Random'},png:{fa:'PNG',en:'PNG'},
 loading:{fa:'در حال آماده‌سازی آزمایشگاه…',en:'Preparing the laboratory…'},
@@ -21,7 +21,7 @@ hintTouch:{fa:'<b>یک انگشت</b> چرخش · <b>دو انگشت</b> زوم 
 hint:{fa:'<b>درگ</b> چرخش · <b>اسکرول</b> زوم · <b>کلیک</b> برهم‌کنش · کلیدهای <b>A–K</b> نت‌ها · <b>Space</b> کنش اصلی',en:'<b>Drag</b> orbit · <b>Scroll</b> zoom · <b>Click</b> interact · Keys <b>A–K</b> notes · <b>Space</b> main action'},
 foot:{fa:'از دبیرستان تا مرز دانش — هر رویداد علمی یک <b>نت</b> می‌نوازد. کلیدها: <b>M</b> صدا، <b>L</b> زبان، <b>R</b> بازنشانی',en:'From high school to the frontier — every scientific event plays a <b>note</b>. Keys: <b>M</b> sound, <b>L</b> language, <b>R</b> reset'},
 sndOn:{fa:'صدا روشن',en:'Sound on'},sndOff:{fa:'صدا خاموش',en:'Muted'},
-tabMath:{fa:'ریاضی',en:'Math'},tabPhys:{fa:'فیزیک',en:'Physics'},tabChem:{fa:'شیمی',en:'Chemistry'},
+tabMath:{fa:'ریاضی',en:'Math'},tabPhys:{fa:'فیزیک',en:'Physics'},tabChem:{fa:'شیمی',en:'Chemistry'},tabAstro:{fa:'نجوم',en:'Astronomy'},
 bloom:{fa:'درخشش (Bloom)',en:'Bloom glow'},light:{fa:'شدت نور',en:'Light intensity'},dust:{fa:'ذرات محیط',en:'Ambient particles'},
 orbit:{fa:'چرخش خودکار دوربین',en:'Auto-orbit camera'},orbitSpd:{fa:'سرعت چرخش',en:'Orbit speed'},grid:{fa:'شبکه‌ی راهنما',en:'Reference grid'},
 quality:{fa:'کیفیت رندر',en:'Render quality'},tint:{fa:'رنگ نور لبه',en:'Rim light tint'},pad:{fa:'پد موسیقی محیط',en:'Ambient music pad'},
@@ -67,7 +67,7 @@ cutoff(e){if(this.padF)this.padF.frequency.value=220+e*900}
 };
 
 /* ---------- experiment registry ---------- */
-const SUBJ={math:{fa:'ریاضی',en:'Math',c:'#b06bff',c2:'#ff5ecf'},phys:{fa:'فیزیک',en:'Physics',c:'#38c8ff',c2:'#6b8cff'},chem:{fa:'شیمی',en:'Chemistry',c:'#3fe0a0',c2:'#c8f542'}};
+const SUBJ={math:{fa:'ریاضی',en:'Math',c:'#b06bff',c2:'#ff5ecf'},phys:{fa:'فیزیک',en:'Physics',c:'#38c8ff',c2:'#6b8cff'},chem:{fa:'شیمی',en:'Chemistry',c:'#3fe0a0',c2:'#c8f542'},astro:{fa:'نجوم',en:'Astronomy',c:'#ffb454',c2:'#ff7a59'}};
 const EXPS=[];
 const PALS={aurora:['#312e81','#b06bff','#38c8ff','#3fe0a0'],sunset:['#3b0f3f','#ff5ecf','#ffc247','#fff3d6'],ocean:['#0a1a4f','#1f7dff','#38c8ff','#e8f6ff']};
 
@@ -642,10 +642,11 @@ function makeRow(p,val,cb){const row=document.createElement('div');row.className
  return row}
 
 /* ---------- UI builders ---------- */
-const TABICON={math:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H7l6 7-6 7h11"/></svg>',
+const TABICON={astro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg>',
+math:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H7l6 7-6 7h11"/></svg>',
 phys:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>',
 chem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 9V3M8 3h8M7 15h10"/></svg>'};
-function buildTabs(){const el=$('#tabs');el.innerHTML='';[['math','tabMath'],['phys','tabPhys'],['chem','tabChem']].forEach(([s,k])=>{
+function buildTabs(){const el=$('#tabs');el.innerHTML='';[['math','tabMath'],['phys','tabPhys'],['chem','tabChem'],['astro','tabAstro']].forEach(([s,k])=>{
  const b=document.createElement('button');b.className='tab'+(s===SUBJCUR?' on':'');b.innerHTML=TABICON[s]+`<span>${t(k)}</span>`;
  b.onclick=()=>setSubject(s);el.appendChild(b)})}
 function buildLvls(){const el=$('#lvls');el.innerHTML='';const mk=(v,txt)=>{const b=document.createElement('button');b.className='chip'+(FILTER===v?' on':'');b.textContent=txt;b.onclick=()=>{FILTER=v;buildLvls();buildCards()};el.appendChild(b)};
