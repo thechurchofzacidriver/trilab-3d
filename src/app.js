@@ -867,6 +867,7 @@ setInterval(()=>{if(!CUR||!CUR.S||!CTX)return;let rows;try{rows=CUR.def.read(CUR
 
 /* ---------- boot ---------- */
 $('#paramsFs').disabled=true;$('#sceneFs').disabled=true;
+const HASH=location.hash.slice(1);if(SUBJ[HASH])SUBJCUR=HASH;
 document.body.dataset.subj=SUBJCUR;
 applyLang();syncSnd();
 CUR={def:EXPS.find(e=>e.id===(LASTEXP[SUBJCUR]||''))||EXPS.find(e=>e.subj===SUBJCUR),S:null};

@@ -31,5 +31,10 @@ import shutil
 for f in (R/'assets').glob('*'): shutil.copy(f,R/'dist'/f.name)
 # experiment counts, read by the books page
 n={s:len(re.findall(rf"subj:'{s}'",exps+read('src/app.js'))) for s in ('math','phys','chem','astro')}
-n['total']=sum(n.values()); (R/'dist/stats.json').write_text(json.dumps(n),encoding='utf8'); print(n)
+n['total']=sum(n.values())
+# subjects and branches, for the animated solid on the books page
+kit,app_src=read('src/kit.js'),read('src/app.js')
+js_data=kit[kit.index('const BRANCHES='):kit.index(']]};',kit.index('const BRANCHES='))+4]+'\n'+re.search(r'const SUBJ=\{.*?\}\};',app_src)[0]
+n.update(json.loads(subprocess.run(['node','-e',js_data+';console.log(JSON.stringify({subjects:Object.entries(SUBJ).map(([id,v])=>({id,fa:v.fa,en:v.en,c:v.c})),branches:Object.entries(BRANCHES).flatMap(([s,l])=>l.map(b=>({s,fa:b[1],en:b[2]})))}))'],capture_output=True,text=True,check=True).stdout))
+(R/'dist/stats.json').write_text(json.dumps(n,ensure_ascii=False),encoding='utf8'); print(n)
 print(len(html)//1024,'KB,',len(content),'lessons')
