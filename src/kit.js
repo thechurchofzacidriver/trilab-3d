@@ -1,7 +1,7 @@
 /* ---------- unified UX kit: play control, live chart, search, guide ---------- */
 let QUERY='',BRANCH='all';
 /* second menu level: subject -> branch. Add new experiment ids here. */
-const BRANCHES={math:[['algebra','جبر و توابع','Algebra',['wave']],['calculus','حسابان','Calculus',['derivative','riemann','heat']],['linalg','جبر خطی','Linear algebra',['matrix']],['geometry','هندسه','Geometry',['knot','calabi']],['dynamics','دینامیک و آشوب','Dynamics & chaos',['lorenz','logistic']]],
+const BRANCHES={math:[['algebra','جبر و توابع','Algebra',['wave']],['calculus','حسابان','Calculus',['derivative','riemann','heat']],['linalg','جبر خطی','Linear algebra',['matrix']],['geometry','هندسه','Geometry',['knot','calabi']],['trig','مثلثات','Trigonometry',['unitcircle']],['prob','احتمال','Probability',['galton','montecarlo']],['dynamics','دینامیک و آشوب','Dynamics & chaos',['lorenz','logistic']]],
  phys:[['mech','مکانیک','Mechanics',['proj','pend','kepler','galaxy']],['thermo','ترمودینامیک','Thermodynamics',['gas','carnot','entropy']],['em','الکترومغناطیس','Electromagnetism',['efield','lorentz','circuit']],['waves','موج و نور','Waves & light',['slit']],['modern','فیزیک مدرن','Modern',['tunnel','gw']]],
  chem:[['atom','اتم و تناوب','Atoms',['periodic','bohr','orbital']],['bond','پیوند و ساختار','Bonding',['mol','crystal']],['react','واکنش‌ها','Reactions',['equil','enzyme','grayscott']]]};
 const inBranch=e=>BRANCH==='all'||!!BRANCHES[e.subj].find(b=>b[0]===BRANCH)?.[3].includes(e.id);
