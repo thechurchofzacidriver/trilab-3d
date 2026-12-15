@@ -29,6 +29,7 @@ vol:{fa:'بلندی صدا',en:'Volume'},scale:{fa:'گام موسیقی',en:'Mus
 lowMotion:{fa:'حرکت کم (بدون چرخش و ذرات)',en:'Reduced motion (no spin, no particles)'},adapt:{fa:'کاهش خودکار کیفیت در دستگاه کند',en:'Auto-lower quality on slow devices'},
 aPause:{fa:'توقف یا ادامه‌ی شبیه‌سازی',en:'Pause or resume simulation'},aStep:{fa:'یک گام جلو',en:'Step forward one frame'},aChart:{fa:'نمایش یا پنهان‌کردن نمودار',en:'Show or hide chart'},aCsv:{fa:'خروجی CSV نمودار',en:'Export chart as CSV'},aSearch:{fa:'جست‌وجوی آزمایش',en:'Search experiments'},aCanvas:{fa:'صحنه‌ی سه‌بعدی؛ با کلیدهای جهت بچرخانید و با + و − زوم کنید',en:'3D scene; arrow keys rotate, + and - zoom'},
 errInit:{fa:'این آزمایش روی این دستگاه بارگذاری نشد.',en:'This experiment could not load on this device.'},errCtx:{fa:'گرافیک دستگاه قطع شد؛ در حال بازیابی…',en:'The graphics context was lost; recovering…'},autoLow:{fa:'کیفیت برای روانی کاهش یافت',en:'Quality lowered to keep it smooth'},
+pres:{fa:'حالت کلاس',en:'Class mode'},aPres:{fa:'حالت کلاس و پروژکتور: فونت درشت، بی‌صدا، بدون حواس‌پرتی',en:'Class / projector mode: larger text, silent, no distractions'},aLink:{fa:'کپی لینک این حالت',en:'Copy link to this exact state'},aFs:{fa:'تمام‌صفحه',en:'Fullscreen'},linkCopied:{fa:'لینک این حالت کپی شد',en:'Link to this state copied'},
 qHi:{fa:'بالا',en:'High'},qMd:{fa:'متوسط',en:'Medium'},qLo:{fa:'سبک',en:'Light'},
 };
 const t=k=>L(I18N[k]);
@@ -610,6 +611,7 @@ energy(S){return .3}});
 let SUBJCUR=store.get('subj','math'),FILTER='all',CUR=null,CTX=null,CAMT=null,BPULSE=0;
 let PARAMS=store.get('params',{});
 const UI={bloom:store.get('bloom',.85),light:store.get('light',1),dust:store.get('dust',500),orbit:store.get('orbit',true),orbitSpd:store.get('orbitSpd',.6),grid:store.get('grid',true),quality:store.get('quality','hi'),lowMotion:store.get('lowMotion',matchMedia('(prefers-reduced-motion: reduce)').matches),adapt:store.get('adapt',true)};
+let PRES=store.get('pres',false),PRES_MUTE=null;const calm=()=>UI.lowMotion||PRES;
 let BLOOM_OFF=false,CTXLOST=false,LOWN=0;
 const T0=performance.now();
 const getParams=def=>{const p={};def.params.forEach(q=>{if(q.type!=='btn')p[q.k]=q.def});return{...p,...(PARAMS[def.id]||{})}};
@@ -620,7 +622,7 @@ const LASTEXP=store.get('lastExp',{});
 const toastsEl=$('#toasts');
 function toast(html){const d=document.createElement('div');d.className='toast';d.innerHTML=html;toastsEl.appendChild(d);
  while(toastsEl.children.length>3)toastsEl.firstChild.remove();setTimeout(()=>d.remove(),3300)}
-const toastNote=(name,label)=>toast(`<span class="tn">♪</span><bdi>${name}</bdi><span>${L(label)}</span>`);
+const toastNote=(name,label)=>PRES||toast(`<span class="tn">♪</span><bdi>${name}</bdi><span>${L(label)}</span>`);
 let hintTO=null;
 const hintKey=()=>matchMedia('(pointer:coarse)').matches?'hintTouch':'hint';
 function showHint(){const h=$('#hint');h.innerHTML=t(hintKey());h.classList.remove('hide');clearTimeout(hintTO);hintTO=setTimeout(()=>h.classList.add('hide'),6500)}
@@ -727,14 +729,14 @@ function rebuildExp(keepCam){if(!CTX||!CUR)return;const def=CUR.def;
  def.dispose?.(CUR.S);disposeGroup();
  const S={p:getParams(def)};CUR.S=S;hideErr();if(!safeInit(def,S,{T:CTX.T,g:CTX.grp,api:CTX.api})){CUR.S=null;return}
  buildParams();buildReads();if(!keepCam)flyTo(def.cam)}
-function flyTo(cam){if(!CTX)return;if(UI.lowMotion){CTX.camera.position.set(...cam.p);CTX.controls.target.set(...cam.t);CAMT=null;return}CAMT={t:0,fp:CTX.camera.position.clone(),tp:new CTX.T.Vector3(...cam.p),ft:CTX.controls.target.clone(),tt:new CTX.T.Vector3(...cam.t)}}
-function applyScene(){document.documentElement.classList.toggle('lowmotion',!!UI.lowMotion);if(!CTX)return;const q={hi:Math.min(devicePixelRatio||1,2),md:Math.min(devicePixelRatio||1,1.5),lo:1}[UI.quality];
+function flyTo(cam){if(!CTX)return;if(calm()){CTX.camera.position.set(...cam.p);CTX.controls.target.set(...cam.t);CAMT=null;return}CAMT={t:0,fp:CTX.camera.position.clone(),tp:new CTX.T.Vector3(...cam.p),ft:CTX.controls.target.clone(),tt:new CTX.T.Vector3(...cam.t)}}
+function applyScene(){document.documentElement.classList.toggle('lowmotion',!!calm());if(!CTX)return;const q={hi:Math.min(devicePixelRatio||1,2),md:Math.min(devicePixelRatio||1,1.5),lo:1}[UI.quality];
  CTX.renderer.setPixelRatio(q);CTX.composer.setPixelRatio(q);
  const st=$('#stage'),w=st.clientWidth,h=st.clientHeight;CTX.renderer.setSize(w,h,false);CTX.composer.setSize(w,h);
  CTX.camera.aspect=w/h;CTX.camera.updateProjectionMatrix();
  CTX.key.intensity=2.4*UI.light;CTX.rim.intensity=1.8*UI.light;CTX.fill.intensity=50*UI.light;CTX.amb.intensity=.55*UI.light;
- CTX.controls.autoRotate=UI.orbit&&!UI.lowMotion;CTX.bloom.enabled=!BLOOM_OFF&&UI.quality!=='lo'&&UI.bloom>0;CTX.controls.autoRotateSpeed=UI.orbitSpd;
- CTX.grid.visible=UI.grid;CTX.dust.geometry.setDrawRange(0,UI.lowMotion?0:Math.round(UI.dust))}
+ CTX.controls.autoRotate=UI.orbit&&!calm();CTX.bloom.enabled=!BLOOM_OFF&&UI.quality!=='lo'&&UI.bloom>0;CTX.controls.autoRotateSpeed=UI.orbitSpd;
+ CTX.grid.visible=UI.grid;CTX.dust.geometry.setDrawRange(0,calm()?0:Math.round(UI.dust))}
 function setSubject(s){BRANCH='all';SUBJCUR=s;store.set('subj',s);document.body.dataset.subj=s;
  if(CTX){CTX.tcol.rim.set(SUBJ[s].c2);CTX.tcol.fill.set(SUBJ[s].c);CTX.tcol.dust.set(SUBJ[s].c);CTX.tcol.glow.set(SUBJ[s].c)}
  buildTabs();buildLvls();buildSceneRows();
@@ -744,8 +746,8 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
  $('#foot').innerHTML=t('foot');$('#sndTxt').textContent=AU.muted?t('sndOff'):t('sndOn');
  const vt=$('#veilTxt');if(vt)vt.textContent=t('loading');
  $$('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
- for(const[i,k]of[['pauseBtn','aPause'],['stepBtn','aStep'],['chartBtn','aChart'],['csvBtn','aCsv'],['search','aSearch']])$('#'+i).setAttribute('aria-label',t(k));
- $('#langSeg').setAttribute('role','group');$$('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+ for(const[i,k]of[['pauseBtn','aPause'],['stepBtn','aStep'],['chartBtn','aChart'],['csvBtn','aCsv'],['search','aSearch'],['linkBtn','aLink'],['fsBtn','aFs'],['presBtn','aPres']])$('#'+i).setAttribute('aria-label',t(k));
+ $('#presTxt').textContent=t('pres');$('#langSeg').setAttribute('role','group');$$('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
  buildTabs();buildLvls();buildSceneRows();buildMusicRows();buildPiano();kitLang();
  if(CUR){buildCards();buildInfo();buildParams()}
  $('#hint').innerHTML=t(hintKey())}
@@ -838,14 +840,14 @@ async function initThree(){const T=await import('three');
    camera.position.lerpVectors(CAMT.fp,CAMT.tp,k);controls.target.lerpVectors(CAMT.ft,CAMT.tt,k);if(CAMT.t>=1)CAMT=null}
   if(CUR&&CUR.S){const sdt=!PLAY.paused?dt:PLAY.step?1/60:0;PLAY.step=false;if(sdt){try{CUR.def.update?.(CUR.S,sdt,t,CTX);PLAY.after(CUR,sdt)}catch(e){console.error(e)}}}
   rim.color.lerp(tcol.rim,.05);fill.color.lerp(tcol.fill,.05);dust.material.color.lerp(tcol.dust,.05);glow.material.color.lerp(tcol.glow,.05);
-  if(!UI.lowMotion)dust.rotation.y+=dt*.012;
+  if(!calm())dust.rotation.y+=dt*.012;
   let alive=false;for(let i=0;i<BN;i++){if(blife[i]<=0)continue;alive=true;blife[i]-=dt*1.3;
    if(blife[i]<=0){bpos[i*3+1]=-999;bcol[i*3]=bcol[i*3+1]=bcol[i*3+2]=0;continue}
    bpos[i*3]+=bvel[i*3]*dt;bpos[i*3+1]+=bvel[i*3+1]*dt;bpos[i*3+2]+=bvel[i*3+2]*dt;
    bvel[i*3]*=.97;bvel[i*3+1]=bvel[i*3+1]*.97-dt*2;bvel[i*3+2]*=.97;
    const l=blife[i];bcol[i*3]=bbase[i*3]*l;bcol[i*3+1]=bbase[i*3+1]*l;bcol[i*3+2]=bbase[i*3+2]*l;}
   if(alive){bg.attributes.position.needsUpdate=true;bg.attributes.color.needsUpdate=true}
-  BPULSE=UI.lowMotion?0:BPULSE*Math.pow(.03,dt);bloom.strength=(UI.bloom+BPULSE)*(CUR&&CUR.def.glow!=null?CUR.def.glow:1);
+  BPULSE=calm()?0:BPULSE*Math.pow(.03,dt);bloom.strength=(UI.bloom+BPULSE)*(CUR&&CUR.def.glow!=null?CUR.def.glow:1);
   AU.cutoff(CUR&&CUR.S?(CUR.def.energy?.(CUR.S)??.25):.2);
   composer.render();
   frames++;acc+=dt;if(acc>=.5){const f=frames/acc;$('#fps').textContent=Math.round(f)+' FPS';frames=0;acc=0;
@@ -855,6 +857,21 @@ async function initThree(){const T=await import('three');
  $('#paramsFs').disabled=false;$('#sceneFs').disabled=false;
  loadExp(CUR?CUR.def.id:EXPS[0].id)}
 
+/* ---------- stateful link and class mode ---------- */
+function parseHash(){const h=location.hash.slice(1),i=h.indexOf('?');return{id:i<0?h:h.slice(0,i),q:new URLSearchParams(i<0?'':h.slice(i+1))}}
+function sanitizeParams(def,q){const o={};def.params.forEach(p=>{if(p.type==='btn'||!q.has(p.k))return;const raw=q.get(p.k);let v;
+ if(p.type==='range'){v=parseFloat(raw);if(!isFinite(v))return;v=+clamp(Math.round((v-p.min)/p.st)*p.st+p.min,p.min,p.max).toFixed(6)}
+ else if(p.type==='step'){v=Math.round(+raw);if(!isFinite(v))return;v=clamp(v,p.min,p.max)}
+ else if(p.type==='select'){const m=p.opts.find(x=>String(x[0])===raw);if(!m)return;v=m[0]}
+ else if(p.type==='toggle'){if(!/^(1|0|true|false)$/.test(raw))return;v=raw==='1'||raw==='true'}
+ else if(p.type==='color'){if(!/^#[0-9a-f]{6}$/i.test(raw))return;v=raw}
+ else return;o[p.k]=v});return o}
+function stateHash(){const def=CUR.def,u=new URLSearchParams();
+ def.params.forEach(p=>{if(p.type==='btn')return;const v=CUR.S.p[p.k];if(String(v)!==String(p.def))u.set(p.k,typeof v==='boolean'?(v?1:0):v)});
+ if(PRES)u.set('pres',1);const q=u.toString();return '#'+def.id+(q?'?'+q:'')}
+function setPres(on,persist=true){PRES=!!on;if(persist)store.set('pres',PRES);document.body.classList.toggle('pres',PRES);
+ if(PRES){PRES_MUTE=AU.muted;AU.setMuted(true)}else if(PRES_MUTE===false){AU.setMuted(false);PRES_MUTE=null}
+ syncSnd();const b=$('#presBtn');if(b)b.setAttribute('aria-pressed',String(PRES));applyScene()}
 function degrade(){if(UI.quality==='hi')UI.quality='md';else if(UI.quality==='md')UI.quality='lo';else if(!BLOOM_OFF&&UI.bloom>0)BLOOM_OFF=true;else if(UI.dust>0)UI.dust=0;else return;
  applyScene();buildSceneRows();toast(`<span class="tn">⚙</span><span>${t('autoLow')}</span>`)}
 /*KIT*/
@@ -878,6 +895,11 @@ $('#pngBtn').onclick=()=>{if(!CTX)return;CTX.composer.render();
  CTX.renderer.domElement.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);
   a.download=`trilab-${CUR.def.id}-${Date.now()}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)});
  toast(`<span class="tn">✓</span><span>${LANG==='fa'?'تصویر PNG ذخیره شد':'PNG saved'}</span>`)};
+$('#presBtn').onclick=()=>setPres(!PRES);
+$('#fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+$('#linkBtn').onclick=async()=>{if(!CUR||!CUR.S)return;const h=stateHash(),url=location.href.split('#')[0]+h;try{history.replaceState(null,'',h)}catch(e){}
+ let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+ toast(`<span class="tn">✓</span><span>${ok?t('linkCopied'):url}</span>`)};
 document.addEventListener('pointerdown',()=>AU.unlock(),{passive:true});
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.target.closest('input,select,textarea,button'))return;AU.unlock();
@@ -886,17 +908,21 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();if(CUR&&CUR.S&&CTX)CUR.def.primary?.(CUR.S,{T:CTX.T,g:CTX.grp,api:CTX.api})}
  else if(e.code==='KeyR')$('#resetBtn').click();
  else if(e.code==='KeyM')$('#sndBtn').click();
+ else if(e.code==='KeyO')setPres(!PRES);
  else if(e.code==='KeyL')setLang(LANG==='fa'?'en':'fa')});
 setInterval(()=>{if(document.hidden||!CUR||!CUR.S||!CTX)return;let rows;try{rows=CUR.def.read(CUR.S)}catch(e){return}
  const cells=$$('#reads .rv');rows.forEach(([lb,v],i)=>{if(cells[i])cells[i].textContent=v})},260);
 
 /* ---------- boot ---------- */
 $('#paramsFs').disabled=true;$('#sceneFs').disabled=true;
-const HASH=location.hash.slice(1),LINKED=EXPS.find(e=>e.id===HASH);
+const LH=parseHash(),HASH=LH.id,LINKED=EXPS.find(e=>e.id===HASH);
+if(LINKED){const sp=sanitizeParams(LINKED,LH.q);if(Object.keys(sp).length)PARAMS[LINKED.id]={...(PARAMS[LINKED.id]||{}),...sp}}
 if(SUBJ[HASH])SUBJCUR=HASH;else if(LINKED){SUBJCUR=LINKED.subj;LASTEXP[SUBJCUR]=LINKED.id}
-addEventListener('hashchange',()=>{const e=EXPS.find(x=>x.id===location.hash.slice(1));if(e&&e.id!==CUR?.def.id)openExp(e)});
+addEventListener('hashchange',()=>{const{id,q}=parseHash(),e=EXPS.find(x=>x.id===id);if(!e)return;const sp=sanitizeParams(e,q),has=Object.keys(sp).length;
+ if(has)PARAMS[id]={...(PARAMS[id]||{}),...sp};if(q.get('pres')==='1'&&!PRES)setPres(true,false);
+ if(e.id!==CUR?.def.id)openExp(e);else if(has&&CUR.S)rebuildExp(true)});
 document.body.dataset.subj=SUBJCUR;
-applyLang();syncSnd();
+applyLang();syncSnd();if(LH.q.get('pres')==='1')PRES=true;if(PRES)setPres(true,false);
 CUR={def:EXPS.find(e=>e.id===(LASTEXP[SUBJCUR]||''))||EXPS.find(e=>e.subj===SUBJCUR),S:null};
 buildTabs();buildLvls();buildCards();buildInfo();buildParams();initKit();showHint();
 initThree().catch(err=>{console.error(err);const v=$('#veil');v.classList.remove('hide');

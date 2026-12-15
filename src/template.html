@@ -190,6 +190,14 @@ input[type=color]{width:100%;height:32px;border:1px solid var(--line2);border-ra
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 canvas:focus-visible{outline-offset:-3px}
 html.lowmotion *,html.lowmotion *::before,html.lowmotion *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+body.pres .fps,body.pres .hint{display:none}
+body.pres .sec:has(#piano){display:none}
+body.pres{--mut:#d3dcfa;--line2:rgba(188,200,245,.55)}
+body.pres .panel,body.pres .rail{zoom:1.25}
+body.pres .hud .hn{font-size:22px}
+body.pres .read .rv{font-size:16px}
+body.pres .lesson{font-size:15px}
+body.pres #presBtn{border-color:var(--acc);color:var(--acc)}
 .errcard{position:absolute;inset-inline:14px;top:90px;z-index:9;padding:12px 14px;border:1px solid var(--red);border-radius:12px;background:rgba(20,8,12,.94);font-size:13px;line-height:1.9}
 .errcard[hidden]{display:none}
 .errcard a{color:var(--acc)}
@@ -237,6 +245,7 @@ html.lowmotion *,html.lowmotion *::before,html.lowmotion *::after{animation-dura
   <nav class="tabs" id="tabs"></nav>
   <div class="hbtns">
     <div class="seg" id="langSeg"><button data-l="fa">فا</button><button data-l="en">EN</button></div>
+    <button class="snd" id="presBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="presTxt"></span></button>
     <button class="snd" id="sndBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="sndIco" d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="sndTxt">صدا</span></button>
   </div>
 </header>
@@ -250,7 +259,7 @@ html.lowmotion *,html.lowmotion *::before,html.lowmotion *::after{animation-dura
   <section class="stage" id="stage">
     <div class="hud"><span class="hn" id="hudName"></span><span class="badge" id="hudLvl"></span></div>
     <div class="fps" id="fps">— FPS</div>
-    <div class="playbar"><button id="pauseBtn" aria-pressed="false">⏸</button><button id="stepBtn" disabled>⏭</button><button id="chartBtn" class="on">📈</button><button id="csvBtn" disabled>CSV</button></div>
+    <div class="playbar"><button id="pauseBtn" aria-pressed="false">⏸</button><button id="stepBtn" disabled>⏭</button><button id="chartBtn" class="on">📈</button><button id="csvBtn" disabled>CSV</button><button id="linkBtn">🔗</button><button id="fsBtn">⛶</button></div>
     <div class="chart" id="chart" hidden><canvas id="chartCv"></canvas><div class="cl" id="chartLg"></div></div>
     <div class="toasts" id="toasts"></div>
     <div class="hint" id="hint"></div>
