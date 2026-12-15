@@ -110,6 +110,30 @@ function record(){const d=CUR.def,l=LAB[d.id],S=CUR.S;if(!S||!l)return;const row
 function labCSV(){const id=CUR.def.id,l=LAB[id],cell=v=>/[",\n]/.test(v=String(txt(v)))?'"'+v.replace(/"/g,'""')+'"':v;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[l.cols.map(c=>c.h),...rowsOf(id).map(r=>r.v)].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
  a.download='trilab-'+id+'-table.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- one-click report: a standalone printable page built from what this viewer recorded ---------- */
+function labReportHTML(lang){const fa=lang==='fa',tr=o=>o[lang]??o.en,E=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
+ cell=v=>E(v&&typeof v==='object'?tr(v):v);
+ let np=0,nr=0,nq=0,nf=0,body='';
+ Object.keys(LAB).forEach(id=>{const l=LAB[id],rows=rowsOf(id),pr=predOf(id),an=ansOf(id),e=EXPS.find(x=>x.id===id);
+  if(!rows.length&&!Object.keys(pr).length&&!Object.keys(an).length)return;
+  const sel=selOf(id),doneN=l.steps.filter(([,d])=>d(rows,sel)).length;let h=`<section><h2>${E(e?tr(e.name):id)}</h2><p class="m">${fa?'گام‌های انجام‌شده':'Steps done'}: ${doneN} / ${l.steps.length} · ${fa?'بازبینی دبیر':'Teacher review'}: ${REVIEWERS[id]?E(REVIEWERS[id]):(fa?'بازبینی‌نشده':'not reviewed yet')}</p>`;
+  const ps=l.steps.map((st,i)=>[st,i]).filter(([st,i])=>st[2]&&pr[i]!==undefined);
+  if(ps.length){h+=`<h3>${fa?'پیش‌بینی‌ها':'Predictions'}</h3><ul>`+ps.map(([[,,pd],i])=>{const ok=pr[i]===pd.a;np++;if(ok)nr++;
+   return`<li class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${E(tr(pd.q))}<br>${fa?'پیش‌بینی شما':'Your prediction'}: ${E(tr(pd.o[pr[i]]))}${ok?'':' · '+(fa?'درست':'Correct')+': '+E(tr(pd.o[pd.a]))}</li>`}).join('')+'</ul>'}
+  if(rows.length)h+=`<h3>${fa?'جدول داده':'Data table'}</h3><table><tr>${l.cols.map(c=>`<th>${E(tr(c.h))}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.v.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const qs=l.quiz.map((q,n)=>[q,n]).filter(([,n])=>an[n]);
+  if(qs.length){h+=`<h3>${fa?'خودآزمون':'Quick quiz'}</h3><ul>`+qs.map(([q,n])=>{const a=an[n],ok=a.k===q.a;nq++;if(a.first)nf++;
+   return`<li class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${E((q.transfer?(fa?'[انتقالی] ':'[Transfer] '):'')+tr(q.q))}<br>${fa?'تلاش':'Tries'}: ${a.n} · ${a.first?(fa?'درست در تلاش اول':'right on the first try'):(fa?'نه در تلاش اول':'not on the first try')}</li>`}).join('')+'</ul>'}
+  body+=h+'</section>'});
+ const sum=np||nq?`<p class="sum">${fa?'پیش‌بینی درست':'Predictions right'}: ${nr} / ${np} · ${fa?'خودآزمون، درست در تلاش اول':'Quiz, right on the first try'}: ${nf} / ${nq}</p>`:'';
+ return`<!doctype html><html lang="${lang}" dir="${fa?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${fa?'گزارش آزمایشگاه پدیدار':'TriLab 3D lab report'}</title><style>
+body{font:14px/1.8 Vazirmatn,system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}h2{font-size:17px;border-bottom:2px solid #333;margin:22px 0 4px}h3{font-size:14px;margin:12px 0 2px}
+.m,.d{color:#555;font-size:12px;margin:2px 0}.sum{font-weight:700;background:#eef;padding:6px 10px;border-radius:6px}table{border-collapse:collapse;font-size:12px;width:100%}th,td{border:1px solid #999;padding:2px 6px;text-align:center}ul{padding-inline-start:18px;margin:2px 0}li.ok{color:#0a6b3d}li.no{color:#a02020}
+section{break-inside:avoid-page}button{font:inherit;padding:6px 14px;margin:10px 0}@media print{button{display:none}body{margin:0}}</style></head><body>
+<h1>${fa?'گزارش آزمایشگاه پدیدار':'TriLab 3D lab report'}</h1><p class="d">${new Date().toLocaleDateString(fa?'fa-IR':'en-CA')} · ${fa?'فقط از داده‌های ذخیره‌شده در همین مرورگر':'built only from data saved in this browser'}</p>
+<button onclick="print()">${fa?'چاپ / ذخیره به‌صورت PDF':'Print / Save as PDF'}</button>${sum}${body||`<p>${fa?'هنوز داده‌ای ثبت نشده است. در یک آزمایش «ثبت حالت فعلی» را بزنید یا پیش‌بینی و خودآزمون را پاسخ دهید.':'Nothing recorded yet. Record a state, make a prediction or answer the quiz in a lab.'}</p>`}</body></html>`}
+function openLabReport(){const u=URL.createObjectURL(new Blob([labReportHTML(LANG)],{type:'text/html;charset=utf-8'}));if(!window.open(u,'_blank'))location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function mark(id,i){const s=selOf(id),k=s.indexOf(i);if(k>=0)s.splice(k,1);else{if(s.length===2)s.shift();s.push(i)}buildLab(CUR.def)}
 function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)return;const id=def.id,rows=rowsOf(id),sel=selOf(id),fa=LANG==='fa';
  const add=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined){e.textContent=text;if((tag==='td'||tag==='button')&&!/[\u0600-\u06FF]/.test(text))e.dir='ltr'}if(cls)e.className=cls;p.appendChild(e);return e};
@@ -124,7 +148,7 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
    if(done(rows,sel))add(box,'p',(pr[i]===pd.a?'✓ ':'✗ ')+(fa?'درستش: ':'Answer: ')+pd.o[pd.a][LANG]+' — '+pd.why[LANG],'fb').setAttribute('role','status');
    else add(box,'p',fa?'پیش‌بینی ثبت شد؛ حالا گام را انجام دهید تا پاسخ آشکار شود.':'Prediction saved; do the step to reveal the answer.','phint')}});
  add(el,'h4','📋 '+(fa?'جدول داده':'Data table'));const acts=add(el,'div',undefined,'acts');
- const lock=needPred(id,l,rows,sel),rb=btn(acts,fa?'ثبت حالت فعلی':'Record',record,'rec');if(lock){rb.disabled=true;rb.title=fa?'اول پیش‌بینی کنید':'Predict first'}
+ const lock=needPred(id,l,rows,sel),rb=btn(acts,fa?'ثبت حالت فعلی':'Record',record,'rec');btn(acts,fa?'📄 گزارش':'📄 Report',openLabReport,'rep');if(lock){rb.disabled=true;rb.title=fa?'اول پیش‌بینی کنید':'Predict first'}
  if(rows.length){btn(acts,'CSV',labCSV);
   btn(acts,fa?'حذف آخرین':'Delete last',()=>{rows.pop();SEL[id]=selOf(id).filter(i=>i<rows.length);store.set('lab.'+id,rows);buildLab(def)});
   btn(acts,fa?'پاک کردن جدول':'Clear table',()=>{rows.length=0;SEL[id]=[];store.set('lab.'+id,rows);buildLab(def)});
