@@ -6,7 +6,7 @@ read=lambda p:(R/p).read_text(encoding='utf8')
 content={}
 for f in sorted((R/'content').glob('*.md')):
     i,lang,_=f.name.split('.'); content.setdefault(i,{})[lang]=f.read_text(encoding='utf8')
-data=f"const CONTENT={json.dumps(content,ensure_ascii=False)};\nconst ELEMENTS={read('data/elements.json')};\nconst REVIEWERS={read('data/reviewers.json').strip()};\n"
+data=f"const CONTENT={json.dumps(content,ensure_ascii=False)};\nconst ELEMENTS={read('data/elements.json')};\nconst REVIEWERS={read('data/reviewers.json').strip()};\nconst CURRICULUM={read('data/curriculum.json').strip()};\n"
 exps=''.join(read(f'src/experiments/{n}.js')+'\n' for n in ('batch1','periodic','em','thermo','calculus','probtrig','optics_acid','fields2','mech2','chem2','astro'))
 app=data+read('src/app.js').replace('/*EXPERIMENTS*/',exps).replace('/*KIT*/',read('src/kit.js')+read('src/lab.js')+read('src/labs.js'))
 entry=R/'.entry.js'; entry.write_text(app,encoding='utf8')

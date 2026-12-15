@@ -26,8 +26,12 @@ function openExp(e){if(e.subj!==SUBJCUR)BRANCH='all';if(e.subj!==SUBJCUR){SUBJCU
   if(CTX){CTX.tcol.rim.set(SUBJ[e.subj].c2);CTX.tcol.fill.set(SUBJ[e.subj].c);CTX.tcol.dust.set(SUBJ[e.subj].c);CTX.tcol.glow.set(SUBJ[e.subj].c)}
   buildTabs();buildLvls();buildSceneRows();}
  loadExp(e.id)}
+/* suggested path: what to look at first and what to try next (links are #id, so they work like the shared links) */
+function pathHTML(id){const nm=i=>{const e=EXPS.find(x=>x.id===i);return e?esc(e.name[LANG]):''},a=i=>`<a href="#${i}">${nm(i)}</a>`,
+ pre=(CURRICULUM[id]||[]).filter(nm),nx=Object.keys(CURRICULUM).filter(k=>(CURRICULUM[k]||[]).includes(id)&&nm(k)),fa=LANG==='fa';
+ return pre.length||nx.length?`<p class="path">${pre.length?(fa?'پیشنهاد: ابتدا ':'Suggested first: ')+pre.map(a).join('، ')+' ':''}${nx.length?(fa?'· بعد: ':'· Next: ')+nx.map(a).join('، '):''}</p>`:''}
 function buildGuide(def){buildLesson(def);buildLab(def);const g=GUIDE[def.id],el=$('#guide');if(!el)return;if(!g){el.innerHTML='';return}
- el.innerHTML=(LAB[def.id]?'':`<h3>✦ <span>${LANG==='fa'?'این را امتحان کنید':'Try this'}</span></h3><ul>${g[LANG].map(x=>`<li>${x}</li>`).join('')}</ul>`)+`<span class="model">${g.q?(LANG==='fa'?'مدل کمی: اعداد از حل معادله‌اند':'Quantitative: numbers come from the equations'):(LANG==='fa'?'مدل کیفی: برای شهود، نه اندازه‌گیری':'Qualitative: for intuition, not measurement')}</span> <span class="model rev">${LANG==='fa'?'بازبینی دبیر: ':'Teacher review: '}${REVIEWERS[def.id]?esc(REVIEWERS[def.id]):(LANG==='fa'?'بازبینی‌نشده':'not reviewed yet')}</span>`}
+ el.innerHTML=(LAB[def.id]?'':`<h3>✦ <span>${LANG==='fa'?'این را امتحان کنید':'Try this'}</span></h3><ul>${g[LANG].map(x=>`<li>${x}</li>`).join('')}</ul>`)+pathHTML(def.id)+`<span class="model">${g.q?(LANG==='fa'?'مدل کمی: اعداد از حل معادله‌اند':'Quantitative: numbers come from the equations'):(LANG==='fa'?'مدل کیفی: برای شهود، نه اندازه‌گیری':'Qualitative: for intuition, not measurement')}</span> <span class="model rev">${LANG==='fa'?'بازبینی دبیر: ':'Teacher review: '}${REVIEWERS[def.id]?esc(REVIEWERS[def.id]):(LANG==='fa'?'بازبینی‌نشده':'not reviewed yet')}</span>`}
 let CHART_ON=store.get('chart',innerWidth>820);
 function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&&CUR.def.chart);btn.disabled=!has;btn.classList.toggle('on',has&&CHART_ON);box.hidden=!(has&&CHART_ON);$('#csvBtn').disabled=!has;if(box.hidden)return;
  const c=CUR.def.chart(CUR.S);c.lines=c.lines.concat(ghosts(CUR.def.id));const cv=$('#chartCv'),r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;

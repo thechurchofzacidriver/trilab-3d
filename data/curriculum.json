@@ -1,0 +1,7 @@
+{"wave":["unitcircle"],"riemann":["derivative"],"montecarlo":["galton"],"lorenz":["logistic"],"pend":["lorenz"],
+"incline":["proj"],"collision":["proj"],"torque":["incline"],"kepler":["proj"],"gw":["kepler"],
+"gauss":["efield"],"capacitor":["efield"],"circuit":["capacitor"],"lorentz":["efield"],"induction":["lorentz"],
+"lens":["refraction"],"slit":["wave"],
+"gas":[],"carnot":["gas"],"entropy":["carnot"],"heat":["gas"],"gaslaws":["gas"],
+"bohr":["periodic"],"orbital":["bohr"],"tunnel":["bohr"],"mol":["periodic"],"crystal":["mol"],"stoich":["periodic"],"titration":["stoich"],"galvanic":["stoich"],"equil":["stoich"],"enzyme":["equil"],
+"moon":["solar"],"stars":["solar"],"galaxy":["stars"]}
