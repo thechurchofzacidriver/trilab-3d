@@ -1,0 +1,18 @@
+name: Test
+on: { pull_request: {}, push: { branches-ignore: [main] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: python3 build.py
+      - name: Bundle size
+        run: |
+          s=$(stat -c%s dist/index.html); echo "dist/index.html: $s bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$s" -le 2500000 || { echo "bundle over 2.5MB budget"; exit 1; }
+      - run: npm test

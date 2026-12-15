@@ -42,7 +42,8 @@ function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&
  x.textAlign='left';x.fillText(c.y||'',m.l+4,10);
  for(const l of c.lines){x.strokeStyle=x.fillStyle=l.color;x.lineWidth=1.6;x.setLineDash(l.dash||[]);if(l.dots){for(const[a,b]of l.pts)x.fillRect(X(a)-1.5,Y(b)-1.5,3,3);continue}
   x.beginPath();l.pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke()}
- $('#chartLg').innerHTML=c.lines.filter(l=>l.name).map(l=>`<span><i style="background:${l.color}"></i>${L(l.name)}</span>`).join('')}
+ $('#chartLg').innerHTML=c.lines.filter(l=>l.name).map(l=>`<span><i style="background:${l.color}"></i>${L(l.name)}</span>`).join('');
+ cv.setAttribute('role','img');cv.setAttribute('aria-label',(LANG==='fa'?'نمودار زنده: ':'Live chart: ')+c.lines.filter(l=>l.name&&!/ghost/.test(l.name.en||'')).map(l=>L(l.name)).join('، ')+(LANG==='fa'?' — مقدارها در بخش خوانش زنده و در CSV هستند':' — values are in the live readouts and the CSV'))}
 function setPaused(v){PLAY.paused=v;const b=$('#pauseBtn');b.textContent=v?'▶':'⏸';b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));$('#stepBtn').disabled=!v}
 function kitLang(){const fa=LANG==='fa';$('#search').placeholder=fa?'جست‌وجو در همه‌ی آزمایش‌ها…':'Search all experiments…';
  [['pauseBtn','توقف / ادامه (P)','Pause / play (P)'],['stepBtn','یک گام (.)','Step (.)'],['chartBtn','نمودار زنده','Live chart'],['search','جست‌وجو','Search']].forEach(([id,a,b])=>{$('#'+id).title=fa?a:b;$('#'+id).setAttribute('aria-label',fa?a:b)})}
@@ -51,6 +52,6 @@ function initKit(){kitLang();
  $('#pauseBtn').onclick=()=>setPaused(!PLAY.paused);$('#stepBtn').onclick=()=>{PLAY.step=true};
  $('#csvBtn').onclick=exportCSV;$('#csvBtn').title='CSV';$('#chartBtn').onclick=()=>{CHART_ON=!CHART_ON;store.set('chart',CHART_ON);drawChart()};
  document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.code==='KeyP')setPaused(!PLAY.paused);else if(e.code==='Period'&&PLAY.paused)PLAY.step=true});
- setInterval(drawChart,250)}
+ setInterval(()=>{if(!document.hidden)drawChart()},250)}
 /* rolling time series used by several experiments */
 const series=(n=240)=>({n,pts:[],add(x,y){this.pts.push([x,y]);if(this.pts.length>this.n)this.pts.shift()}});
