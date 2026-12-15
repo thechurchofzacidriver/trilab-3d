@@ -6,7 +6,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/physics.js && node tests/thermo.js && node tests/calculus.js && node tests/probability.js && node tests/optics_acid.js && node tests/fields2.js && node tests/mech2.js && node tests/chem2.js && node tests/astro.js && node tests/smoke.js && node tests/csv.js && node tests/lab.js && node tests/a11y.js && node tests/link.js && node tests/labs12.js && node tests/curriculum.js"
+    "test": "node tests/physics.js && node tests/thermo.js && node tests/calculus.js && node tests/probability.js && node tests/optics_acid.js && node tests/fields2.js && node tests/mech2.js && node tests/chem2.js && node tests/astro.js && node tests/smoke.js && node tests/csv.js && node tests/lab.js && node tests/a11y.js && node tests/link.js && node tests/labs12.js && node tests/curriculum.js && node tests/limits.js"
   },
   "dependencies": {
     "three": "0.160.0",

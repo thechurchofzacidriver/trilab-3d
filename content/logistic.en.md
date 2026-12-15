@@ -18,7 +18,10 @@ x is a relative population. As r grows the period doubles until the behaviour tu
 = Around r=3.83.
 
 ## Limits of the model
-An idealised population model.
+- The bifurcation diagram uses 700 values of r between 2.5 and 4 (spacing about 0.0021) and 90 points after 300 transient iterations; periodic windows narrower than this spacing may not show.
+- The Lyapunov exponent is estimated as the mean of ln|r(1−2x)| over 2000 iterations after 1000 transient ones and is a finite-time number; near bifurcations and the accumulation point (r≈3.57) its sign is not reliable.
+- The orbit period is detected with tolerance 10⁻⁵ over 64 iterations and only up to period 32; near bifurcations (critical slowing down) or for longer periods the result is “chaos/long”, not a definite classification.
+- This is a one-variable discrete map: no age structure, noise or space, and the result depends on discrete generations.
 
 ## Further reading
 R. May, Nature (1976)

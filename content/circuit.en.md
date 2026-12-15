@@ -19,7 +19,9 @@ A capacitor stores energy in an electric field and a coil in a magnetic field. E
 = When the source frequency equals f₀.
 
 ## Limits of the model
-Ideal components, with large values chosen so the oscillation is visible.
+- A series RLC circuit with ideal components and no coil resistance, stray capacitance, core saturation or skin effect. The equation is solved with RK4 at a step of at most 0.002 s. R, L and C are larger than usual components so the oscillation can be seen by eye.
+- “Off” sets the source to 0 V and does not open the circuit; like a short circuit, the capacitor and inductor discharge through R. The DC source is a 10 V step from time zero and the AC source is a 10 V sine.
+- The damping ratio ζ = (R/2)√(C/L) and f₀ = 1/(2π√(LC)) are theoretical. The motion of the yellow dots (∝ current) and the resistor glow (∝ i²R) are scaled for display, not real power.
 
 ## Further reading
 Halliday, Resnick & Krane, Physics: the circuits and electromagnetic oscillation chapters

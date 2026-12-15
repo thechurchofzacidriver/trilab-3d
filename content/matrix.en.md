@@ -18,7 +18,9 @@ Every 2×2 matrix is a linear transformation. Its columns give the new places of
 = It stays on its own line.
 
 ## Limits of the model
-Two-dimensional transformations only.
+- Only real 2×2 matrices and plane transformations with entries between −2 and 2 (step 0.1) are available; the grid is drawn only from −4 to 4.
+- The “from identity to A” animation moves the entries linearly from the identity matrix to A rather than along the true path of the transformation. For a 90° rotation, for example, the in-between states are not pure rotations and the square shrinks (det=0.5 halfway).
+- Real eigenvalues are shown; for a matrix with complex eigenvalues (such as a rotation) there is no real eigenvector and only the trace and determinant appear. For non-diagonalisable matrices (such as a shear) two identical eigenvectors are drawn although only one independent direction exists.
 
 ## Further reading
 Any linear algebra textbook: linear transformations and eigenvalues

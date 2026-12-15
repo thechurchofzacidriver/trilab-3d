@@ -18,7 +18,9 @@ Planets move on ellipses around the Sun. The farther out, the longer the path an
 = Mercury.
 
 ## Limits of the model
-Flat orbits with no planet–planet effects; positions are approximate. The sizes of the balls and the Sun are not to scale.
+- Planet positions come from two-body Kepler orbits with mean J2000 elements (a, e, mean longitude, longitude of perihelion) and Kepler's equation solved with 8 Newton iterations. Orbital inclination is ignored (all planets lie in one plane), the rates at which the elements change are absent, and planets do not perturb each other; so the error grows the further we move from the year 2000, and for exact positions an official ephemeris (such as JPL) must be used.
+- The starting date is read from the device clock. Speed comes from vis-viva with the Sun's GM and light time from 499.005 s per astronomical unit; these are physical values but only as accurate as the approximate position.
+- In “compressed” mode distances are squeezed with √r, and in “to scale” mode 9 units equal 30.1 AU. The sizes of the Sun and planets are not to scale in either mode (symbolic only) and Saturn's ring is decorative.
 
 ## Further reading
 Any introductory astronomy textbook: “The solar system”

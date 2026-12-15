@@ -18,7 +18,9 @@ A heat engine takes heat from a hot reservoir, does some work and passes the res
 = No.
 
 ## Limits of the model
-The processes are ideal and infinitely slow; particle motion is only illustrative.
+- One mole of an ideal monatomic gas (γ = 5/3) in a reversible, quasi-static cycle: two isothermal and two adiabatic stages with T·V^(2/3) = constant, infinite heat reservoirs and no friction. The efficiency 1−T_c/T_h is the theoretical maximum and a real engine with finite power does not reach it.
+- The work per cycle is R(T_h−T_c)ln r and Q_h = R·T_h·ln r for a fixed amount of gas; power (work per unit time) is not computed because the reversible cycle is infinitely slow. Each stage lasts the same time and the volume changes exponentially in time, which is only for display.
+- The 90 drawn particles are not the real number of molecules and their motion scales with √T for show only. The piston height is mapped linearly with V.
 
 ## Further reading
 Halliday, Resnick & Krane, Physics: “Entropy and the second law of thermodynamics”

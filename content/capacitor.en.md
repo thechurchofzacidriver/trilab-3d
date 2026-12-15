@@ -18,7 +18,9 @@ A capacitor holds charge on two separated conductors and stores energy in the fi
 = It doubles it.
 
 ## Limits of the model
-Edge effects and dielectric breakdown are not included.
+- This is the ideal capacitor C = κε₀A/d with a uniform field E = V/d: fringing, dielectric breakdown, leakage and the dependence of κ on frequency or field are not included. The dielectric fills the whole gap and only κ can be changed, not a partial layer.
+- In the “disconnected” mode the charge stays at its value when disconnected and V and U follow from the changes in d and κ. The work needed to move the plates or the energy exchanged with the battery is not computed separately.
+- The number of drawn charges is at most 64 per plate and stops growing above about 4.6 nC; the opacity of the field lines is only a scaled E. The display is symbolic.
 
 ## Further reading
 Halliday, Resnick & Krane, Physics: “Capacitors and dielectrics”
