@@ -24,7 +24,7 @@ chart(S){const{q,d}=S.p,f=q*1e-9/EPS0;return{x:'d',y:'Φ',y0:0,lines:[{name:tag(
 pick(){},
 primary(S,C){S.p.d=S.p.d<RG?4.5:1;buildParams();this.draw(S);C.api.note(S.p.d<RG?3:6,S.p.d<RG?tag('بار درون','Inside'):tag('بار بیرون','Outside'))},
 read(S){const{d,q}=S.p;return[[tag('جای بار','Charge is'),L(Math.abs(d-RG)<.05?tag('روی سطح','on the surface'):d<RG?tag('درون','inside'):tag('بیرون','outside'))],['Φ (V·m)',fmt(Math.abs(S.F)<.05?0:S.F,1)],['q/ε₀ (V·m)',fmt(q*1e-9/EPS0,1)],[tag('خط‌های رسم‌شده','Field lines'),Math.round(Math.abs(q)*20)]]},
-energy:()=>.25});
+energy:()=>.25,tools:{EPS0,RG}});
 
 /* ---- parallel plates: C = κε₀A/d ---- */
 const cap=p=>p.k*EPS0*(p.A*1e-4)/(p.d*1e-3);
