@@ -71,7 +71,7 @@ onParam(S){this.draw(S)},
 chart(S){const{a,b,ca,cb}=S.p,pts=[];for(let i=0;i<=60;i++){const L10=-3+i*(3+Math.log10(2))/60,c=10**L10,o=cell(a,ca,b,c),sg=half(b,c)>=half(a,ca)?1:-1;pts.push([L10,sg*o.E])}const s=half(b,cb)>=half(a,ca)?1:-1,x=Math.log10(cb);return{x:'log c',y:'E (V)',lines:[{name:tag('پتانسیل راست منهای چپ','Right minus left potential'),color:'#ffd43b',pts},{color:'#ffffff',dots:true,pts:[[x,s*S.c.E],[x+.01,s*S.c.E]]}]}},
 pick(){},primary(S,C){const p=S.p;[p.a,p.b,p.ca,p.cb]=[p.b,p.a,p.cb,p.ca];buildParams();this.draw(S);C.api.note(4,tag('جابه‌جا شد','Swapped'))},
 read(S){const o=S.c,on=o.E>.0005,side=i=>L(i?tag('چپ','left'):tag('راست','right'));return[['E (V)',fmt(o.E,3)],['E° (V)',fmt(o.E0,2)],[tag('آند (اکسایش)','Anode (oxidation)'),on?`${o.an} (${side(o.left)})`:'—'],[tag('کاتد (کاهش)','Cathode (reduction)'),on?`${ION[o.cat]} (${side(!o.left)})`:'—']]},
-energy:S=>clamp(S.c.E/3,.1,.8)});
+energy:S=>clamp(S.c.E/3,.1,.8),tools:{MET}});
 Object.assign(GUIDE,{
 stoich:G(1,'۴ مول H₂ و ۴ مول O₂: کدام تمام می‌شود و چقدر می‌ماند؟','نسبتی پیدا کنید که هیچ‌چیز باقی نماند.','4 mol H₂ with 4 mol O₂: which runs out, and what is left?','Find a ratio that leaves nothing over.'),
 gaslaws:G(1,'در دمای ثابت حجم را نصف کنید؛ فشار چند برابر می‌شود؟','در فشار ثابت خط V–T را تا صفر کلوین دنبال کنید.','At fixed T halve the volume; what happens to P?','At fixed P follow the V–T line to zero kelvin.'),

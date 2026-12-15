@@ -35,6 +35,9 @@ proj:{ghost:0,
    [T2('صفر','Zero'),T2('سرعت عمودی صفر است، نه شتاب.','The vertical velocity is zero, not the acceleration.')],
    [T2('افقی','Horizontal'),T2('بی‌باد هیچ شتاب افقی نداریم.','Without wind there is no horizontal acceleration.')]])]},
 titration:{ghost:0,
+ refs:[
+  REF(T2('Ka استیک اسید','Ka, Acetic acid'),d=>d.tools.ACID.acetic.Ka,1.75e-05,'',T2('جدول ثابت‌های تفکیک اسید در ۲۵°C (داده‌ی CRC Handbook، ویرایش ۸۴، از طریق LibreTexts): ۱٫۷۵×۱۰⁻⁵. OpenStax Chemistry 2e (پیوست H) مقدار گردشده‌ی ۱٫۸×۱۰⁻⁵ را می‌دهد.','Acid dissociation constants at 25°C (CRC Handbook data, 84th ed., via LibreTexts): 1.75×10⁻⁵. OpenStax Chemistry 2e (Appendix H) gives the rounded 1.8×10⁻⁵.'),'https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry%3A_Physical_Principles/12%3A_Reference/12.03%3A_Acid_Dissociation_Constants','in'),
+  REF(T2('Ka هیدروسیانیک اسید (HCN)','Ka, Hydrocyanic acid (HCN)'),d=>d.tools.ACID.weak.Ka,6.2e-10,'',T2('جدول ثابت‌های تفکیک اسید در ۲۵°C (داده‌ی CRC Handbook، ویرایش ۸۴، از طریق LibreTexts): ۶٫۲×۱۰⁻¹⁰. OpenStax Chemistry 2e (پیوست H) مقدار ۴٫۹×۱۰⁻¹⁰ را می‌دهد؛ منبع‌ها برای HCN هم‌رأی نیستند و pH هم‌ارزی به آن حساس است.','Acid dissociation constants at 25°C (CRC Handbook data, 84th ed., via LibreTexts): 6.2×10⁻¹⁰. OpenStax Chemistry 2e (Appendix H) gives 4.9×10⁻¹⁰; sources disagree for HCN, and the equivalence-point pH is sensitive to it.'),'https://chem.libretexts.org/Courses/University_of_Toronto/Chemistry%3A_Physical_Principles/12%3A_Reference/12.03%3A_Acid_Dissociation_Constants','in')],
  cols:[col('اسید','acid',S=>({strong:'HCl',acetic:'CH₃COOH',weak:'HCN'})[S.p.acid]),col('شناساگر','indicator',S=>IND_N[S.p.ind]),col('NaOH mL','NaOH mL',S=>+(+S.p.V).toFixed(1)),col('pH','pH',S=>+S.pH.toFixed(2))],
  steps:[
   [T2('استیک اسید، حجم 12.5 mL: ثبت کنید و pH را با pKa بسنجید.','Acetic acid at 12.5 mL: record, then compare pH with pKa.'),r=>r.some(x=>x.p.acid==='acetic'&&near(x.p.V,12.5))],
@@ -169,7 +172,7 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
    add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
   add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
  if(l.refs?.length){add(el,'h4','📏 '+(fa?'مدل در برابر مرجع':'Model vs reference'));const tb=table(),h=add(tb,'tr');[fa?'کمیت':'Quantity',fa?'مدل':'Model',fa?'مرجع':'Reference',fa?'اختلاف':'Difference',fa?'نوع':'Kind'].forEach(x=>add(h,'th',x));
-  l.refs.forEach(r=>{const m=r.model(def),dd=m-r.ref,tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',fmt(m,4)+' '+r.unit);add(tr,'td',fmt(r.ref,4)+' '+r.unit);add(tr,'td',(dd>0?'+':'')+fmt(dd,4)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
+  l.refs.forEach(r=>{const m=r.model(def),dd=m-r.ref,F=x=>x&&Math.abs(x)<.01?(+x).toExponential(2):fmt(x,4),tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',F(m)+(r.unit?' '+r.unit:''));add(tr,'td',F(r.ref)+(r.unit?' '+r.unit:''));add(tr,'td',(dd>0?'+':'')+F(dd)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
    add(tr,'td',r.kind==='in'?(fa?'ورودی مدل':'model input'):(fa?'نتیجه‌ی مدل':'model result'))});
   const ul=add(el,'div',undefined,'refsrc');l.refs.forEach(r=>{const li=add(ul,'p');add(li,'span',r.name[LANG]+': '+r.src[LANG]+(r.note?' '+r.note[LANG]:'')+' ');const a=add(li,'a','↗');a.href=r.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',(fa?'منبع: ':'Source: ')+r.name[LANG])})}
  add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));const an=ansOf(id);

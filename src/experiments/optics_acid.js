@@ -65,7 +65,7 @@ chart(S){const Ka=ACID[S.p.acid].Ka,I=IND[S.p.ind],line=v=>[[0,v],[50,v]];return
 pick(S,h,C){this.primary(S,C)},
 primary(S,C){if(S.p.V>=50){S.p.V=0;this.draw(S)}S.open=!S.open;if(!S.open)buildParams();C.api.note(S.open?5:2,S.open?tag('شیر باز','Open'):tag('شیر بسته','Closed'))},
 read(S){const Ka=ACID[S.p.acid].Ka;return[['pH',fmt(S.pH,2)],[tag('حجم NaOH','NaOH added'),fmt(S.p.V,1)+' mL'],[tag('pH در هم‌ارزی (25mL)','pH at equivalence (25 mL)'),fmt(pH(Ka,25),2)],['pKa',Ka>1?L(tag('اسید قوی','strong')):fmt(-Math.log10(Ka),2)]]},
-energy:S=>clamp(S.pH/16,.1,.8)});
+energy:S=>clamp(S.pH/16,.1,.8),tools:{ACID}});
 {const d=EXPS[EXPS.length-1],i=d.init;d.init=function(S,C){S.T=C.T;i.call(this,S,C)}}
 Object.assign(GUIDE,{
 refraction:G(1,'n₁=1.5 و n₂=1 بگذارید و زاویه‌ی حد را پیدا کنید.','الماس (n=2.42) چرا این‌قدر می‌درخشد؟','Set n₁=1.5, n₂=1 and find the critical angle.','Why does diamond (n=2.42) sparkle so much?'),
