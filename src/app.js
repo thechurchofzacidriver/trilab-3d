@@ -6,7 +6,7 @@ const fmt=(v,d=2)=>{let s=(+v).toFixed(d);if(s.includes('.'))s=s.replace(/0+$/,'
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const store={get(k,d){try{const v=localStorage.getItem('trilab.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('trilab.'+k,JSON.stringify(v))}catch(e){}}};
 let LANG=store.get('lang','fa');
-const L=o=>o[LANG]??o.en;
+const L=o=>typeof o==='string'?o:o[LANG]??o.en;
 const LVLS=[{fa:'دبیرستان',en:'High School'},{fa:'کارشناسی',en:'Undergraduate'},{fa:'تحصیلات تکمیلی',en:'Graduate'},{fa:'مرز دانش',en:'Frontier'}];
 const LVC=['#3ddc97','#59a8ff','#ffc247','#ff5ecf'];
 const I18N={
