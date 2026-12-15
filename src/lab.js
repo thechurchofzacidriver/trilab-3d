@@ -2,7 +2,7 @@
 const near=(a,b,e=.05)=>Math.abs(a-b)<=e;
 const T2=(fa,en)=>({fa,en});
 /* question: (text, correct index, [[option, feedback], ...]) */
-const Q=(q,a,o)=>({q,a,o:o.map(([t,f])=>({t,f}))});
+const Q=(q,a,o,transfer)=>({q,a,o:o.map(([t,f])=>({t,f})),transfer:!!transfer});
 const col=(fa,en,v)=>({h:{fa,en},v});
 const IND_N={php:T2('فنول‌فتالئین','phenolphthalein'),btb:T2('برموتیمول آبی','bromothymol blue'),mo:T2('متیل نارنجی','methyl orange')};
 const RULE_N={left:T2('چپ','left'),right:T2('راست','right'),mid:T2('میانی','midpoint'),trap:T2('ذوزنقه','trapezoid')};
@@ -91,14 +91,21 @@ moon:{ghost:1,
    [T2('همه','All'),T2('این ماه کامل است.','That is the full Moon.')]])]}
 };
 /* rows are kept per viewer; SEL holds the row indexes marked A and B */
-const DATA={},SEL={},ANS={},MAXROWS=20;
+const DATA={},SEL={},ANS={},PRED={},MAXROWS=20;
+/* predictions {stepIndex: chosen option} and quiz tries {question: {k: last choice, n: tries, first: right on the first try}} are kept per viewer */
+const predOf=id=>PRED[id]||(PRED[id]=store.get('lab.pred.'+id,{}));
+const ansOf=id=>ANS[id]||(ANS[id]=store.get('lab.ans.'+id,{}));
+/* index of the first unfinished step, or -1 */
+const curStep=(l,rows,sel)=>l.steps.findIndex(([,done])=>!done(rows,sel));
+/* Record stays locked while the current step asks for a prediction that has not been answered */
+const needPred=(id,l,rows,sel)=>{const c=curStep(l,rows,sel);return c>=0&&!!l.steps[c][2]&&predOf(id)[c]===undefined};
 const rowsOf=id=>DATA[id]||(DATA[id]=store.get('lab.'+id,[]));
 const selOf=id=>SEL[id]||(SEL[id]=[]);
 const txt=v=>v&&typeof v==='object'?v[LANG]:v;
 const ghosts=id=>!LAB[id]?[]:selOf(id).map((i,k)=>({name:T2('حالت '+'AB'[k],'State '+'AB'[k]),color:k?'#ff5ecf':'#ffffff',dash:[4,3],pts:rowsOf(id)[i]?.line||[]}));
-function record(){const d=CUR.def,l=LAB[d.id],S=CUR.S;if(!S||!l)return;const rows=rowsOf(d.id);
+function record(){const d=CUR.def,l=LAB[d.id],S=CUR.S;if(!S||!l)return;const rows=rowsOf(d.id);if(needPred(d.id,l,rows,selOf(d.id)))return;
  if(rows.length>=MAXROWS){rows.shift();SEL[d.id]=selOf(d.id).filter(i=>i).map(i=>i-1)}
- rows.push({p:{...S.p},v:l.cols.map(c=>c.v(S,d)),line:d.chart(S).lines[l.ghost].pts.map(([x,y])=>[+x.toFixed(3),+y.toFixed(3)])});
+ rows.push({p:{...S.p},v:l.cols.map(c=>c.v(S,d)),line:((d.chart&&d.chart(S).lines[l.ghost])?.pts||[]).map(([x,y])=>[+x.toFixed(3),+y.toFixed(3)])});
  store.set('lab.'+d.id,rows);buildLab(d)}
 function labCSV(){const id=CUR.def.id,l=LAB[id],cell=v=>/[",\n]/.test(v=String(txt(v)))?'"'+v.replace(/"/g,'""')+'"':v;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[l.cols.map(c=>c.h),...rowsOf(id).map(r=>r.v)].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));
@@ -108,9 +115,16 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
  const add=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined){e.textContent=text;if((tag==='td'||tag==='button')&&!/[\u0600-\u06FF]/.test(text))e.dir='ltr'}if(cls)e.className=cls;p.appendChild(e);return e};
  const btn=(p,text,fn,cls)=>{const b=add(p,'button',text,cls);b.type='button';b.onclick=fn;return b};
  const table=()=>add(add(el,'div',undefined,'tw'),'table');
- add(el,'h4','🧭 '+(fa?'گام‌به‌گام':'Step by step'));const ol=add(el,'ol');l.steps.forEach(([t,done])=>add(ol,'li',t[LANG],done(rows,sel)?'done':''));
+ add(el,'h4','🧭 '+(fa?'گام‌به‌گام':'Step by step'));const ol=add(el,'ol'),cur=curStep(l,rows,sel),pr=predOf(id);
+ l.steps.forEach(([t,done,pd],i)=>{const li=add(ol,'li',t[LANG],done(rows,sel)?'done':'');
+  if(!pd||pr[i]===undefined&&i!==cur)return;
+  const box=add(li,'div',undefined,'pred');add(box,'p','🔮 '+(fa?'پیش‌بینی: ':'Predict: ')+pd.q[LANG]);
+  if(pr[i]===undefined){const o=add(box,'div',undefined,'opts');pd.o.forEach((x,k)=>btn(o,x[LANG],()=>{pr[i]=k;store.set('lab.pred.'+id,pr);buildLab(def)}));add(box,'p',fa?'تا پیش‌بینی نکنید «ثبت» قفل است.':'Record stays locked until you predict.','phint')}
+  else{const o=add(box,'div',undefined,'opts');pd.o.forEach((x,k)=>{const b=btn(o,x[LANG],()=>{},k===pr[i]?(k===pd.a?'ok':'no'):'');b.disabled=true});
+   if(done(rows,sel))add(box,'p',(pr[i]===pd.a?'✓ ':'✗ ')+(fa?'درستش: ':'Answer: ')+pd.o[pd.a][LANG]+' — '+pd.why[LANG],'fb').setAttribute('role','status');
+   else add(box,'p',fa?'پیش‌بینی ثبت شد؛ حالا گام را انجام دهید تا پاسخ آشکار شود.':'Prediction saved; do the step to reveal the answer.','phint')}});
  add(el,'h4','📋 '+(fa?'جدول داده':'Data table'));const acts=add(el,'div',undefined,'acts');
- btn(acts,fa?'ثبت حالت فعلی':'Record',record,'rec');
+ const lock=needPred(id,l,rows,sel),rb=btn(acts,fa?'ثبت حالت فعلی':'Record',record,'rec');if(lock){rb.disabled=true;rb.title=fa?'اول پیش‌بینی کنید':'Predict first'}
  if(rows.length){btn(acts,'CSV',labCSV);
   btn(acts,fa?'حذف آخرین':'Delete last',()=>{rows.pop();SEL[id]=selOf(id).filter(i=>i<rows.length);store.set('lab.'+id,rows);buildLab(def)});
   btn(acts,fa?'پاک کردن جدول':'Clear table',()=>{rows.length=0;SEL[id]=[];store.set('lab.'+id,rows);buildLab(def)});
@@ -120,6 +134,8 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
   const[a,b]=sel.map(i=>rows[i]);l.cols.forEach((c,j)=>{const tr=add(tb,'tr'),x=a.v[j],y=b.v[j],d=String(txt(x))!==String(txt(y))?'diff':'';add(tr,'th',c.h[LANG]);add(tr,'td',String(txt(x)),d);add(tr,'td',String(txt(y)),d);
    add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
   add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
- add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));l.quiz.forEach((q,n)=>{const box=add(el,'div');add(box,'p',(n+1)+'. '+q.q[LANG]);const opts=add(box,'div',undefined,'opts'),got=ANS[id+n];
-  q.o.forEach((o,k)=>btn(opts,o.t[LANG],()=>{ANS[id+n]=k;buildLab(def)},got===k?(k===q.a?'ok':'no'):''));
-  if(got!==undefined)add(box,'p',(got===q.a?'✓ ':'✗ ')+q.o[got].f[LANG],'fb').setAttribute('role','status')})}
+ add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));const an=ansOf(id);
+ l.quiz.forEach((q,n)=>{const box=add(el,'div');add(box,'p',(n+1)+'. '+(q.transfer?(fa?'[سؤال انتقالی] ':'[Transfer] '):'')+q.q[LANG]);const opts=add(box,'div',undefined,'opts'),got=an[n]?.k;
+  q.o.forEach((o,k)=>btn(opts,o.t[LANG],()=>{const a=an[n]||(an[n]={n:0,first:false});a.n++;if(a.n===1)a.first=k===q.a;a.k=k;store.set('lab.ans.'+id,an);buildLab(def)},got===k?(k===q.a?'ok':'no'):''));
+  if(got!==undefined)add(box,'p',(got===q.a?'✓ ':'✗ ')+q.o[got].f[LANG],'fb').setAttribute('role','status')});
+ const tried=Object.keys(an).length;if(tried)add(el,'p',fa?'درست در تلاش اول: '+Object.values(an).filter(a=>a.first).length+' از '+l.quiz.length:'Right on the first try: '+Object.values(an).filter(a=>a.first).length+' of '+l.quiz.length,'phint')}
