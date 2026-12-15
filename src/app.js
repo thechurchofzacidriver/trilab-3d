@@ -417,6 +417,7 @@ const wlColor=w=>{let r=0,g=0,b=0;if(w<380)return'#b18cff';if(w>780)return'#ff8f
  if(w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else{r=1}
  const c=v=>Math.round(255*Math.pow(clamp(v,0,1),.8));return'#'+[c(r),c(g),c(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
 
+const BOHR={RY:91.18,E1:13.6}; // RY: nm (≈1/R∞ rounded), E1: eV; used by photon() and the lab reference table
 EXPS.push({id:'bohr',subj:'chem',lvl:0,floorY:-5.6,cam:{p:[0,9,14],t:[0,0,0]},
 name:{fa:'اتم بور',en:'Bohr Atom'},tag:{fa:'ترازهای انرژی و خطوط طیفی',en:'Energy levels & spectral lines'},
 desc:{fa:'الکترون را برانگیزید: به تراز بالاتر می‌جهد و هنگام فروافتادن فوتون گسیل می‌کند. برای هیدروژن طول‌موج‌ها واقعی‌اند: با بردن الکترون به n=3 تا n=6 سری بالمر (656، 486، 434 و 410 نانومتر) را ببینید. برای عنصرهای دیگر، نمایش فقط کیفی است.',en:'Excite an electron: it jumps up, then cascades down emitting photons. For hydrogen the wavelengths are real: excite to n=3…6 to see the Balmer lines (656, 486, 434, 410 nm). Other elements are shown qualitatively.'},
@@ -446,7 +447,7 @@ init(S,C){const T=C.T,el=ELS.find(e=>e[0]===S.p.elem);S.el=el;S.lastLam=0;S.line
 Rn(n){return 1.15+1.05*n},
 excite(S,C,e){const el=e||S.electrons.filter(x=>x.mode==='orbit').pop();if(!el||el.mode!=='orbit')return;
  el.mode='up';el.phT=0;el.nTo=Math.min(S.p.elem==='H'?+S.p.target:el.home+2,6);C.api.note(7,{fa:'برانگیختگی',en:'Excitation'},{dur:.4,vol:.3});},
-photon(S,C,el,nf){const ni=el.n,inv=1/nf/nf-1/ni/ni,H=S.p.elem==='H',lam=H?91.18/inv:0,col=H?wlColor(lam):SUBJ.chem.c2;S.lastLam=lam;if(H)S.lines.push(lam);
+photon(S,C,el,nf){const ni=el.n,inv=1/nf/nf-1/ni/ni,H=S.p.elem==='H',lam=H?BOHR.RY/inv:0,col=H?wlColor(lam):SUBJ.chem.c2;S.lastLam=lam;if(H)S.lines.push(lam);
  const spr=new C.T.Sprite(new C.T.SpriteMaterial({map:C.api.tex.glow,color:col,transparent:true,opacity:.95,blending:C.T.AdditiveBlending,depthWrite:false}));
  spr.position.copy(el.mesh.position);spr.scale.setScalar(.6);C.g.add(spr);
  const dir=el.mesh.position.clone().normalize().add(new C.T.Vector3(rnd(-.4,.4),rnd(.2,.8),rnd(-.4,.4))).normalize();
@@ -471,7 +472,7 @@ pick(S,h,C){const e=S.electrons.find(x=>x.mesh===h.object);if(e)this.excite(S,C,
 primary(S,C){this.excite(S,C)},
 read(S){const cfg=S.shells.map(sh=>S.electrons.filter(e=>e.home===sh.n).length).join(' · ');
  return[[{fa:'عنصر',en:'Element'},L({fa:S.el[1],en:S.el[2]})],[{fa:'آرایش لایه‌ها',en:'Shell config'},cfg],[{fa:'آخرین فوتون',en:'Last photon'},S.p.elem!=='H'?L({fa:'فقط برای H',en:'H only'}):S.lastLam?fmt(S.lastLam,0)+' nm':'—'],['Z , A',S.el[3]+' , '+S.el[4]]]},
-energy(S){return .25+.45*(S.electrons.some(e=>e.mode!=='orbit')?1:0)}});
+energy(S){return .25+.45*(S.electrons.some(e=>e.mode!=='orbit')?1:0)},tools:{BOHR}});
 
 const ELD={H:{c:'#f2f5ff',r:.3,n:7},C:{c:'#8f9bb8',r:.5,n:2},O:{c:'#ff5d73',r:.48,n:4},N:{c:'#59a8ff',r:.48,n:5},S:{c:'#ffc247',r:.6,n:3},F:{c:'#3ddc97',r:.45,n:6},B:{c:'#ff9ad5',r:.55,n:1}};
 const MOLS={

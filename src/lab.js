@@ -169,7 +169,7 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
    add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
   add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
  if(l.refs?.length){add(el,'h4','📏 '+(fa?'مدل در برابر مرجع':'Model vs reference'));const tb=table(),h=add(tb,'tr');[fa?'کمیت':'Quantity',fa?'مدل':'Model',fa?'مرجع':'Reference',fa?'اختلاف':'Difference',fa?'نوع':'Kind'].forEach(x=>add(h,'th',x));
-  l.refs.forEach(r=>{const m=r.model(),dd=m-r.ref,tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',fmt(m,4)+' '+r.unit);add(tr,'td',fmt(r.ref,4)+' '+r.unit);add(tr,'td',(dd>0?'+':'')+fmt(dd,4)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
+  l.refs.forEach(r=>{const m=r.model(def),dd=m-r.ref,tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',fmt(m,4)+' '+r.unit);add(tr,'td',fmt(r.ref,4)+' '+r.unit);add(tr,'td',(dd>0?'+':'')+fmt(dd,4)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
    add(tr,'td',r.kind==='in'?(fa?'ورودی مدل':'model input'):(fa?'نتیجه‌ی مدل':'model result'))});
   const ul=add(el,'div',undefined,'refsrc');l.refs.forEach(r=>{const li=add(ul,'p');add(li,'span',r.name[LANG]+': '+r.src[LANG]+(r.note?' '+r.note[LANG]:'')+' ');const a=add(li,'a','↗');a.href=r.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',(fa?'منبع: ':'Source: ')+r.name[LANG])})}
  add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));const an=ansOf(id);
