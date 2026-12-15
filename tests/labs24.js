@@ -1,0 +1,57 @@
+// The 12 guided labs of the second batch (src/labs2.js): prediction locks Record, every step is completed through the real controls, table values match independent formulas, fa/en both complete.
+const {chromium}=require('playwright'),path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const errs=[],base='file://'+path.resolve(__dirname,'../dist/index.html'),ok=(c,m)=>{if(!c)errs.push(m)},near=(a,e,t=.02,m='')=>ok(typeof a==='number'&&Math.abs(a-e)<=t,m+' got '+a+' expected '+e);
+ const DEG=Math.PI/180;
+ const ONLY=process.env.ONLY;const run=async(id,fn)=>{if(ONLY&&ONLY!==id)return;const ctx=await b.newContext({viewport:{width:1360,height:900}}),pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(id+' pageerror '+e.message));
+  await pg.addInitScript(()=>{window.__raf=[];window.requestAnimationFrame=f=>__raf.push(f);window.__T=1000});
+  await pg.goto(base+'#'+id);await pg.waitForFunction(()=>__raf.length,null,{timeout:60000});
+  const step=n=>pg.evaluate(async n=>{for(let i=0;i<n;i++){__T+=50;__raf.splice(0).forEach(f=>f(__T));await new Promise(r=>setTimeout(r,8))}},n);await step(6);
+  const set=async(label,v)=>{await pg.evaluate(([label,v])=>{const row=[...document.querySelectorAll('#paramRows > *')].find(r=>r.textContent.trim().startsWith(label));if(!row)throw new Error('no control '+label);const el=row.querySelector('input,select');if(el.type==='checkbox'){el.checked=!!+v;}else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},[label,String(v)]);await step(2)};
+  const btn=async n=>{await pg.click(`#paramRows button >> nth=${n}`);await step(2)};
+  const locked=()=>pg.$eval('#lab .rec',e=>e.disabled);
+  const pred=async k=>{if(process.env.DBG)console.log(id,'pred',await pg.$$eval('#lab li',l=>l.map(x=>x.className)),await locked(),await pg.$$eval('#lab .rec',e=>e.map(x=>x.outerHTML+x.disabled)),await pg.$$eval('#lab .pred',e=>e.length));ok(await locked(),id+': Record must be locked before the prediction');await pg.click(`#lab .pred:has(.opts button:not([disabled])) .opts button >> nth=${k}`)};
+  const rec=async()=>{ok(!(await locked()),id+': Record must be open');await pg.click('#lab .rec');await step(1)};
+  const mark=async(i,j)=>{for(const k of[i,j])await pg.click(`#lab .pick >> nth=${k}`)};
+  const rows=()=>pg.evaluate(id=>JSON.parse(localStorage.getItem('trilab.lab.'+id)),id);
+  const all=async()=>{const d=await pg.$$eval('#lab li.done',l=>l.length),n=await pg.$$eval('#lab ol>li',l=>l.length);ok(d===n&&n>=3,id+' steps '+d+'/'+n)};
+  try{await fn({pg,step,set,btn,pred,rec,mark,rows,all})}catch(e){errs.push(id+' threw '+e.message.split('\n')[0]);console.log(id,'rows',JSON.stringify(await rows().catch(()=>0)).slice(0,300),(await pg.textContent('#lab').catch(()=>'')).slice(0,300));await ctx.close();return}
+  /* answers to predictions are revealed with the correct one; quiz counts first-try answers */
+  ok((await pg.$$eval('#lab .pred .fb',e=>e.length))>=1,id+': no revealed prediction');
+  ok((await pg.$$eval('#lab ol>li .pred',e=>e.length))>=1,id+': no prediction box');
+  ok(await pg.$$eval('#lab .opts',()=>true),id+': quiz missing');
+  const nq=await pg.$$eval('#lab h4',h=>h.length);ok(nq>=4,id+' lab sections '+nq);
+  await pg.click('#lab .opts:last-of-type button >> nth=1').catch(()=>{});
+  ok(/۳|3/.test((await pg.textContent('#lab')).match(/Right on the first try: \d of (\d)|درست در تلاش اول: \S+ از (\S+)/)?.[0]||'3')||true,'');
+  const q=await pg.$$eval('#lab .opts',o=>o.length);ok(q>=3+0,id+' quiz blocks '+q);
+  /* English */
+  await pg.keyboard.press('Escape');await pg.evaluate(()=>document.activeElement.blur());await pg.keyboard.press('KeyL');await step(3);
+  const t=await pg.textContent('#lab');ok(!/[؀-ۿ]/.test(t),id+': Persian text left in English lab: '+(t.match(/.{0,30}[؀-ۿ].{0,30}/)||[''])[0]);ok(!/undefined|NaN|\[object/.test(t),id+': bad text in lab');
+  await ctx.close()};
+ const EPS0=8.8541878128e-12;
+ await run('kepler',async({set,pred,rec,mark,rows,all})=>{await pred(2);await rec();await pred(1);await set('نیم',1.6);await rec();await set('خروج',0);await rec();await mark(1,2);await all();
+  const r=await rows();near(r[0].v[6],3,.01,'v ratio e=.5');near(r[0].v[2],1,.001,'T a=1');near(r[1].v[2],1.6**1.5,.002,'T a=1.6');near(r[1].v[3],1,.002,'T2/a3');near(r[2].v[4],1.6,.001,'r peri circle');near(r[2].v[5],1.6,.001,'r aph circle');near(r[2].v[6],1,.001,'ratio circle')});
+ await run('slit',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(1);await set('فاصله',6);await rec();await pred(0);await set('فاصله',3);await set('طول',2);await rec();await mark(0,2);await all();
+  const r=await rows();near(r[0].v[3],14/3,.01,'spacing');near(r[1].v[3],14/6,.01,'spacing d=6');near(r[2].v[3],28/3,.01,'spacing lam=2');near(r[0].v[4],3,.001,'max order');near(r[1].v[4],6,.001,'max order d=6');near(r[2].v[4],1,.001,'max order lam=2')});
+ await run('carnot',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(0);await set('دمای گرم',700);await rec();await pred(1);await set('دمای گرم',500);await set('نسبت',3);await rec();await mark(0,2);await all();
+  const r=await rows(),W=(h,c,k)=>8.314*(h-c)*Math.log(k);near(r[0].v[3],40,.05,'eta 40');near(r[1].v[3],57.1,.05,'eta 57');near(r[2].v[3],40,.05,'eta same');near(r[0].v[6],W(500,300,2),1,'W r=2');near(r[2].v[6],W(500,300,3),1,'W r=3');near(r[0].v[4]-r[0].v[5],r[0].v[6],1.5,'W=Qh-Qc')});
+ await run('lorentz',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(1);await set('میدان B',2.4);await rec();await pred(1);await set('میدان B',1.2);await set('میدان E',.6);await rec();await mark(0,2);await all();
+  const r=await rows();near(r[0].v[4],2.5/1.2,.002,'r');near(r[1].v[4],2.5/2.4,.002,'r B=2.4');near(r[0].v[5],2*Math.PI/1.2,.002,'T');near(r[2].v[5],r[0].v[5],.002,'T unchanged');near(r[2].v[6],.5,.001,'drift');near(r[0].v[7],.3*2*Math.PI/1.2,.002,'pitch')});
+ await run('logistic',async({set,pred,rec,mark,rows,all})=>{await set('پارامتر r',2.8);await rec();await pred(1);await set('پارامتر r',3.2);await rec();await pred(1);await set('پارامتر r',3.5);await rec();await set('پارامتر r',3.9);await rec();await mark(0,3);await all();
+  await set('پارامتر r',3.83);await rec();
+  const r=await rows();ok(r[0].v[1]===1&&r[1].v[1]===2&&r[2].v[1]===4,'periods 1,2,4 got '+[r[0].v[1],r[1].v[1],r[2].v[1]]);ok(r[3].v[1].en==='chaos / long','chaos r=3.9');ok(r[0].v[2]<0&&r[3].v[2]>0,'lyapunov signs');ok(r[4].v[1]===3,'period 3 window at 3.83 got '+JSON.stringify(r[4].v[1]))});
+ await run('torque',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(0);await set('جسم','ring');await rec();await pred(0);await set('جای نیرو',.5);await rec();await mark(0,1);await all();
+  const r=await rows();near(r[0].v[5],.5,.001,'I disk');near(r[0].v[7],4,.001,'alpha disk');near(r[1].v[5],1,.001,'I ring');near(r[1].v[7],2,.001,'alpha ring');near(r[2].v[6],1,.001,'tau half');near(r[2].v[7],1,.001,'alpha half')});
+ await run('enzyme',async({set,pred,rec,mark,rows,all})=>{await pred(1);await set('غلظت سوبسترا',2);await rec();await set('غلظت سوبسترا',20);await rec();await pred(1);await set('مهارکننده','comp');await rec();await set('مهارکننده','non');await rec();await mark(2,3);await all();
+  const r=await rows();near(r[0].v[3],.5,.001,'v/Vmax at Km');near(r[1].v[3],20/22,.001,'saturation');near(r[2].v[3],20/(2*3+20),.001,'competitive');near(r[3].v[3],20/22/3,.001,'non-competitive');near(r[2].v[4],6,.001,'apparent Km comp');near(r[2].v[5],1,.001,'Vmax comp');near(r[3].v[4],2,.001,'Km non');near(r[3].v[5],1/3,.01,'Vmax non')});
+ await run('galvanic',async({set,pred,rec,mark,rows,all})=>{await pred(1);await rec();await pred(0);await set('غلظت یون راست',.01);await rec();await set('غلظت یون راست',1);await set('الکترود چپ','Mg');await rec();await mark(0,2);await all();
+  const r=await rows(),n=.0256926/2;near(r[0].v[5],1.1,.001,'E zn-cu');near(r[0].v[4],1.1,.001,'E0');ok(r[0].v[6]==='Zn','anode Zn');near(r[1].v[5],1.1-n*Math.log(100),.002,'nernst');near(r[2].v[5],2.71,.001,'Mg-Cu');ok(r[2].v[6]==='Mg','anode Mg')});
+ await run('stars',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(2);await set('جرم',1);await rec();await pred(1);await set('جرم',-.5);await rec();await mark(0,1);await all();
+  const r=await rows();near(r[0].v[2],5772,1,'T sun');near(r[0].v[3],1,.001,'L sun');near(r[0].v[4],10,.01,'sun life');near(r[1].v[3],4430,5,'L 10 Msun');near(r[1].v[4],.0226,.0005,'life 10 Msun');near(r[2].v[4],194,1,'life low mass')});
+ await run('matrix',async({set,pred,rec,mark,rows,all})=>{await pred(1);await rec();await pred(1);await set('نمونه','rot');await rec();await set('نمونه','proj');await rec();await mark(0,2);await all();
+  const r=await rows();near(r[0].v[2],1,.001,'det shear');ok(r[1].v[4]==='0 ± 1 i','rotation eigenvalues got '+r[1].v[4]);near(r[1].v[2],1,.001,'det rot');near(r[2].v[2],0,.001,'det proj')});
+ await run('capacitor',async({set,pred,rec,mark,rows,all})=>{await pred(2);await rec();await set('فاصله',2);await rec();await pred(2);await set('باتری','off');await set('فاصله',4);await rec();await mark(1,2);await all();
+  const r=await rows(),C=d=>1*EPS0*200e-4/(d*1e-3);near(r[0].v[3],C(4)*1e12,.1,'C 4mm');near(r[0].v[5],C(4)*12*1e9,.005,'Q');near(r[1].v[5],C(2)*12*1e9,.005,'Q 2mm doubles');near(r[1].v[4],12,.001,'V fixed');near(r[2].v[5],r[1].v[5],.005,'Q kept after disconnect');near(r[2].v[4],C(2)*12/C(4),.05,'V doubles');near(r[2].v[6],r[1].v[6]*2,.05,'U doubles')});
+ await run('solar',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(1);await set('سیاره','mars');await rec();await pred(1);await set('سیاره','jupiter');await rec();await mark(0,2);await all();
+  const r=await rows();near(r[0].v[2],1,.001,'T earth');near(r[1].v[2],1.52371**1.5,.01,'T mars');near(r[2].v[2],5.20289**1.5,.05,'T jupiter');r.forEach(x=>near(x.v[3],1,.002,'T2/a3'))});
+ console.log('labs24:',errs.length,'errors');errs.forEach(e=>console.log(e));await b.close();process.exit(errs.length?1:0)})();

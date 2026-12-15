@@ -69,7 +69,7 @@ chart(S){return{x:'t (s)',y:'ω (rad/s)',y0:0,lines:[{name:tag('سرعت زاو�
 pick(){},
 primary(S,C){if(!S.on&&S.w>25){S.w=0;S.t=0;S.hist=[]}S.on=!S.on;this.place(S);C.api.note(S.on?5:2,S.on?tag('نیرو وصل','Force on'):tag('نیرو قطع','Force off'))},
 read(S){const I=inertia(S.p.shape,S.p.M,S.p.R);return[['τ (N·m)',fmt(S.on?S.p.F*S.p.rr*S.p.R:0,2)],['I (kg·m²)',fmt(I,3)],['α (rad/s²)',fmt(this.acc(S),2)],['ω (rad/s)',fmt(S.w,2)],['L (kg·m²/s)',fmt(I*S.w,2)],['K (J)',fmt(I*S.w*S.w/2,1)]]},
-energy:S=>clamp(S.w/25,.1,.8)});
+energy:S=>clamp(S.w/25,.1,.8),tools:{inertia,SHAPE}});
 {const d=EXPS[EXPS.length-1],i=d.init;d.init=function(S,C){S.T=C.T;i.call(this,S,C)}}
 Object.assign(GUIDE,{
 collision:G(1,'جرم‌ها را برابر و e=1 بگذارید؛ سرعت‌ها چه می‌شوند؟','e=0 را امتحان کنید؛ تکانه و انرژی را جدا مقایسه کنید.','With equal masses and e=1, what happens to the velocities?','Try e=0 and compare momentum and energy separately.'),

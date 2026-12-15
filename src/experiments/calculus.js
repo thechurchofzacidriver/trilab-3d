@@ -69,7 +69,7 @@ update(S,dt){if(S.k<1){S.k=Math.min(1,S.k+dt/2.5);this.draw(S)}},
 onParam(S,k){if(k!=='pre')S.k=1;this.draw(S)},
 pick(S,h,C){this.primary(S,C)},primary(S,C){S.k=0;C.api.note(3,tag('از ماتریس همانی','From the identity'))},
 read(S){const{a,b,c,d}=S.p,e=eig(a,b,c,d);return[['A',`[${a} ${b} ; ${c} ${d}]`],['det A',fmt(e.det,2)],['tr A',fmt(e.tr,2)],['λ',e.val?e.val.map(v=>fmt(v,2)).join(' , '):fmt(e.re,2)+' ± '+fmt(e.im,2)+' i']]},
-energy:()=>.3});
+energy:()=>.3,tools:{eig}});
 Object.assign(GUIDE,{
 derivative:G(1,'برای x²/4 در x=2 شیب وتر را با h=1 و h=0.1 بخوانید.','برای sin x جایی را پیدا کنید که f′ صفر است.','For x²/4 at x=2 compare the secant slope for h=1 and h=0.1.','For sin x find where f′ is zero.'),
 riemann:G(1,'n را دو برابر کنید و خطای قاعده‌ی چپ و میانی را مقایسه کنید.','کران‌ها را طوری بگذارید که انتگرال sin صفر شود.','Double n and compare the error of the left and midpoint rules.','Choose bounds so the integral of sin is zero.'),

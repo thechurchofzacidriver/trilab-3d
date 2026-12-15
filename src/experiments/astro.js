@@ -25,7 +25,7 @@ chart(S){return{x:'log a (AU)',y:'log T (yr)',lines:[{name:tag('قانون سو�
 pick(S,h,C){let best,d=1.2;S.p8.forEach(q=>{const k=Math.hypot(h.point.x-q.m.position.x,h.point.z-q.m.position.z);if(k<d){d=k;best=q.p}});if(!best)return;S.p.sel=best[0];buildParams();this.place(S);C.api.note(PL8.indexOf(best),tag(best[1],best[2]))},
 primary(S,C){S.d=today();this.place(S);C.api.note(4,tag('امروز','Today'))},
 read(S){const p=PL8.find(q=>q[0]===S.p.sel),[,,r]=orbit(p[3],p[4],p[5],p[6],S.d),yrs=periodDays(p[3])/365.25;return[[tag('تاریخ','Date'),new Date(J2000+S.d*864e5).toISOString().slice(0,10)],[tag('فاصله تا خورشید (AU)','Distance from Sun (AU)'),fmt(r,3)],[tag('تندی (km/s)','Speed (km/s)'),fmt(speed(p[3],r),1)],[tag('یک دور (سال)','One orbit (years)'),fmt(yrs,yrs<2?3:1)],[tag('نور خورشید تا آن (دقیقه)','Sunlight travel (min)'),fmt(r*499.005/60,1)]]},
-energy:()=>.2});
+energy:()=>.2,tools:{PL8,periodDays}});
 
 /* θ = angle from new Moon; node = Sun-relative longitude of the ascending node */
 const SYN=29.530589,INC=5.145;
@@ -73,7 +73,7 @@ chart(S){const pts=[];for(let x=-1;x<=1.61;x+=.05)pts.push([x,Math.log10(star(10
 pick(){},
 primary(S,C){S.p.st={ms:'giant',giant:'end',end:'ms'}[S.p.st];buildParams();this.draw(S);C.api.note(S.p.st==='end'?7:3,S.p.st==='end'?fate(10**S.p.lm):tag('مرحله‌ی تازه','New stage'))},
 read(S){const M=10**S.p.lm,o=star(M),num=v=>v>=1e4||v<1e-2?v.toExponential(1):fmt(v,2);return[[tag('جرم (M☉)','Mass (M☉)'),num(M)],[tag('دمای سطح (K)','Surface temp (K)'),fmt(o.T,0)],[tag('درخشندگی (L☉)','Luminosity (L☉)'),num(o.L)],[tag('عمر رشته‌ی اصلی (میلیارد سال)','Main-sequence life (Gyr)'),num(o.life/1e9)],[tag('سرانجام','Fate'),L(fate(M))]]},
-energy:S=>clamp(.2+S.p.lm*.3,.1,.8)});
+energy:S=>clamp(.2+S.p.lm*.3,.1,.8),tools:{star,fate}});
 Object.assign(GUIDE,{
 solar:G(1,'تندی زمین و نپتون را مقایسه کنید.','حالت «به مقیاس» را ببینید؛ سیاره‌های درونی کجا رفتند؟','Compare the speeds of Earth and Neptune.','Switch to “to scale”; where did the inner planets go?'),
 moon:G(1,'سن ماه را آرام زیاد کنید و فازها را نام ببرید.','چرا با گره ۹۰ درجه در ماه نو گرفتگی نیست؟','Step through the Moon’s age and name the phases.','With the node at 90°, why is there no eclipse at new Moon?'),
