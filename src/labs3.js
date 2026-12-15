@@ -51,6 +51,8 @@ equil:{
    [T2('0.5','0.5'),T2('درست: [A₂] = K·[A]² = 2 × 0.25.','Right: [A₂] = K·[A]² = 2 × 0.25.')],
    [T2('1.0','1.0'),T2('K·[A] = 1.0 است، ولی در K توان دوم [A] می‌آید.','K·[A] = 1.0, but K contains [A] squared.')]],true)]},
 gauss:{ghost:0,
+ refs:[
+  REF(T2('ε₀ (F/m)','ε₀ (F/m)'),d=>d.tools.EPS0,8.8541878188e-12,'F/m',T2('NIST/CODATA 2022 (SP 959)، ثابت الکتریکی خلأ ε₀ = 8.854 187 8188(14)×10⁻¹² F/m. مدل مقدار CODATA 2018 یعنی 8.854 187 8128×10⁻¹² را دارد؛ اختلاف نسبی ≈ 7×10⁻¹⁰ و برای هر کار آموزشی ناچیز است.','NIST/CODATA 2022 (SP 959), vacuum electric permittivity ε₀ = 8.854 187 8188(14)×10⁻¹² F/m. The model holds the CODATA 2018 value 8.854 187 8128×10⁻¹²; the relative gap is ≈ 7×10⁻¹⁰, negligible for any teaching use.'),'https://physics.nist.gov/cuu/Constants/Table/allascii.txt','in')],
  cols:[col('سطح','surface',S=>SURF[S.p.shape]),col('q (nC)','q (nC)',S=>S.p.q),col('d','d',S=>S.p.d),
   col('جای بار','charge',(S,d)=>Math.abs(S.p.d-d.tools.RG)<.05?T2('روی سطح','on the surface'):S.p.d<d.tools.RG?T2('درون','inside'):T2('بیرون','outside')),
   col('Φ (V·m)','Φ (V·m)',S=>R2(Math.abs(S.F)<.05?0:S.F,1)),

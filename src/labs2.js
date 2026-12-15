@@ -267,6 +267,8 @@ matrix:{
    [T2('1.5','1.5'),T2('این نسبت 3/2 است، نه ضرب.','That is the ratio 3/2, not the product.')],
    [T2('6','6'),T2('درست: det = 2·3 = 6.','Right: det = 2·3 = 6.')]],true)]},
 capacitor:{
+ refs:[
+  REF(T2('ε₀ (F/m)','ε₀ (F/m)'),d=>d.tools.EPS0,8.8541878188e-12,'F/m',T2('NIST/CODATA 2022 (SP 959)، ثابت الکتریکی خلأ ε₀ = 8.854 187 8188(14)×10⁻¹² F/m. مدل مقدار CODATA 2018 یعنی 8.854 187 8128×10⁻¹² را دارد؛ اختلاف نسبی ≈ 7×10⁻¹⁰ و برای هر کار آموزشی ناچیز است.','NIST/CODATA 2022 (SP 959), vacuum electric permittivity ε₀ = 8.854 187 8188(14)×10⁻¹² F/m. The model holds the CODATA 2018 value 8.854 187 8128×10⁻¹²; the relative gap is ≈ 7×10⁻¹⁰, negligible for any teaching use.'),'https://physics.nist.gov/cuu/Constants/Table/allascii.txt','in')],
  cols:[col('باتری','battery',S=>S.p.mode==='on'?T2('وصل','on'):T2('جدا','off')),col('d (mm)','d (mm)',S=>S.p.d),col('κ','κ',S=>S.p.k),col('C (pF)','C (pF)',(S,d)=>R2(d.state(S).C*1e12,1)),col('V (V)','V (V)',(S,d)=>R2(d.state(S).V,2)),col('Q (nC)','Q (nC)',(S,d)=>R2(d.state(S).Q*1e9,3)),col('U (nJ)','U (nJ)',(S,d)=>R2(d.state(S).U*1e9,2))],
  steps:[
   [T2('باتری وصل، فاصله‌ی 4 mm و κ=1 را ثبت کنید.','Record battery connected, gap 4 mm and κ=1.'),r=>r.some(x=>x.p.mode==='on'&&same(x.p.d,4,.01)&&same(x.p.k,1,.01)),

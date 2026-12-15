@@ -45,7 +45,7 @@ chart(S){const s=this.state(S),pts=[];for(let d=1;d<=10;d+=.25){const C=cap({...
 pick(){},
 primary(S,C){this.state(S);S.p.mode=S.p.mode==='on'?'off':'on';buildParams();this.draw(S);C.api.note(S.p.mode==='on'?5:2,S.p.mode==='on'?tag('باتری وصل','Connected'):tag('باتری جدا','Disconnected'))},
 read(S){const s=this.state(S);return[['C (pF)',fmt(s.C*1e12,1)],['V (V)',fmt(s.V,1)],['Q (nC)',fmt(s.Q*1e9,3)],['E (kV/m)',fmt(s.E/1000,2)],['U (nJ)',fmt(s.U*1e9,2)]]},
-energy:S=>clamp(S.p.V/30,.1,.8)});
+energy:S=>clamp(S.p.V/30,.1,.8),tools:{EPS0}});
 
 /* ---- dipole magnet (moment M) moving along the axis of a coil ---- */
 const M=2,Z=.3,phi=(a,z)=>MU0*M*a*a/(2*(a*a+z*z)**1.5),emf=(N,a,z,v)=>N*1.5*MU0*M*a*a*z*v/(a*a+z*z)**2.5;
