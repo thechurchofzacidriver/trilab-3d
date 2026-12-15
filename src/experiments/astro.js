@@ -73,7 +73,7 @@ chart(S){const pts=[];for(let x=-1;x<=1.61;x+=.05)pts.push([x,Math.log10(star(10
 pick(){},
 primary(S,C){S.p.st={ms:'giant',giant:'end',end:'ms'}[S.p.st];buildParams();this.draw(S);C.api.note(S.p.st==='end'?7:3,S.p.st==='end'?fate(10**S.p.lm):tag('مرحله‌ی تازه','New stage'))},
 read(S){const M=10**S.p.lm,o=star(M),num=v=>v>=1e4||v<1e-2?v.toExponential(1):fmt(v,2);return[[tag('جرم (M☉)','Mass (M☉)'),num(M)],[tag('دمای سطح (K)','Surface temp (K)'),fmt(o.T,0)],[tag('درخشندگی (L☉)','Luminosity (L☉)'),num(o.L)],[tag('عمر رشته‌ی اصلی (میلیارد سال)','Main-sequence life (Gyr)'),num(o.life/1e9)],[tag('سرانجام','Fate'),L(fate(M))]]},
-energy:S=>clamp(.2+S.p.lm*.3,.1,.8),tools:{star,fate}});
+energy:S=>clamp(.2+S.p.lm*.3,.1,.8),tools:{star,fate,hue}});
 Object.assign(GUIDE,{
 solar:G(1,'تندی زمین و نپتون را مقایسه کنید.','حالت «به مقیاس» را ببینید؛ سیاره‌های درونی کجا رفتند؟','Compare the speeds of Earth and Neptune.','Switch to “to scale”; where did the inner planets go?'),
 moon:G(1,'سن ماه را آرام زیاد کنید و فازها را نام ببرید.','چرا با گره ۹۰ درجه در ماه نو گرفتگی نیست؟','Step through the Moon’s age and name the phases.','With the node at 90°, why is there no eclipse at new Moon?'),
