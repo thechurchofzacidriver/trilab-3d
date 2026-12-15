@@ -164,7 +164,7 @@ energy(S){return clamp(Math.abs(S.st[0])/22,.1,.9)}});
 
 EXPS.push({id:'calabi',subj:'math',lvl:3,floorY:-6,cam:{p:[10,8,12],t:[0,0,0]},
 name:{fa:'خمینه‌ی کالابی–یائو',en:'Calabi–Yau Manifold'},tag:{fa:'هندسه‌ی ابعاد پنهان',en:'Geometry of hidden dimensions'},
-desc:{fa:'برشی سه‌بعدی از رویه‌ی مختلط z₁ⁿ+z₂ⁿ=1 در فضای چهاربعدی — همان هندسه‌ای که در نظریه‌ی ریسمان برای ابعاد اضافی فشرده‌شده پیشنهاد می‌شود. n را تغییر دهید و زاویه‌ی تصویر α را بچرخانید.',en:'A 3D slice of the complex surface z₁ⁿ+z₂ⁿ=1 in 4-space — the geometry proposed by string theory for compactified extra dimensions. Change n and rotate the projection angle α.'},
+desc:{fa:'برشی سه‌بعدی از خم فرما z₁ⁿ+z₂ⁿ=1 در فضای چهاربعدی — تصویری آموزشی از خانواده‌ی کالابی–یائو؛ خمینه‌ی شش‌بعدی نظریه‌ی ریسمان نیست. n را تغییر دهید و زاویه‌ی تصویر α را بچرخانید.',en:'A 3D slice of the Fermat curve z₁ⁿ+z₂ⁿ=1 in 4-space — a teaching picture from the Calabi–Yau family, not the six-dimensional manifold of string theory. Change n and rotate the projection angle α.'},
 formula:'z₁ⁿ + z₂ⁿ = 1 ,  (x,y,z) = (Re z₁, Re z₂, Im z₁·cosα + Im z₂·sinα)',
 icon:'M12 3l8 5v8l-8 5-8-5V8l8-5zM12 3v18M4 8l16 8M20 8L4 16',
 params:[PST('n','توان n','Power n',2,7,4),PR('alpha','زاویه‌ی تصویر α','Projection α',0,1.57,.01,.6),PR('expl','شکوفایی برگ‌ها','Petal explode',0,2,.05,0),
@@ -305,7 +305,7 @@ energy(S){return clamp(Math.abs(S.th[1])/8,.1,.9)}});
 
 EXPS.push({id:'galaxy',subj:'phys',lvl:2,floorY:-7,cam:{p:[0,17,21],t:[0,0,0]},
 name:{fa:'کهکشان مارپیچی',en:'Spiral Galaxy'},tag:{fa:'گرانش نرم‌شده و بازوهای مارپیچ',en:'Softened gravity & spiral arms'},
-desc:{fa:'صدها ستاره در میدان گرانشی هسته‌ی کهکشان با انتگرال‌گیر «جهش قورباغه» حرکت می‌کنند. چرخش دیفرانسیلی، بذرهای اولیه را به بازوهای مارپیچ می‌پیچد. رنگ هر ستاره با تندی آن تغییر می‌کند.',en:'Hundreds of stars orbit a galactic core under softened gravity, integrated with leapfrog. Differential rotation winds the seeds into spiral arms. Each star\'s color tracks its speed.'},
+desc:{fa:'صدها ستاره در میدان گرانشی هسته‌ی کهکشان با انتگرال‌گیر symplectic Euler (kick–drift) حرکت می‌کنند. چرخش دیفرانسیلی، بذرهای اولیه را به بازوهای مارپیچ می‌پیچد. رنگ هر ستاره با تندی آن تغییر می‌کند.',en:'Hundreds of stars orbit a galactic core under softened gravity, integrated with symplectic Euler (kick–drift). Differential rotation winds the seeds into spiral arms. Each star\'s color tracks its speed.'},
 formula:'a = −G·M·r / (r² + ε²)^1.5 — symplectic Euler (core gravity only)',
 icon:'M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 12c-7-1-9-6-8-9M12 12c7 1 9 6 8 9M12 12c1-7 6-9 9-8M12 12c-1 7-6 9-9 8',
 params:[PR('count','شمار ستارگان','Star count',100,600,20,350,true),PR('M','جرم هسته M','Core mass M',1500,9000,100,4500),
