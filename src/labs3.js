@@ -231,6 +231,10 @@ efield:{ghost:0,
    [T2('11.99 V','11.99 V'),T2('این مقدار در فاصله‌ی 3 m است.','That is the value at 3 m.')],
    [T2('35.96 V','35.96 V'),T2('این مقدار در فاصله‌ی 1 m است.','That is the value at 1 m.')]],true)]},
 mol:{
+ refs:[
+  REF(T2('زاویه‌ی H–O–H در آب (°)','H–O–H angle in water (°)'),()=>centre(MOLS.h2o).ang,104.4776,'°',T2('NIST CCCBDB، هندسه‌ی تجربی (تعادلی): Hoy و Bunker، ۱۹۷۹','NIST CCCBDB, experimental (equilibrium) geometry: Hoy & Bunker, 1979'),'https://cccbdb.nist.gov/expgeom2x.asp?casno=7732185'),
+  REF(T2('زاویه‌ی H–N–H در آمونیاک (°)','H–N–H angle in ammonia (°)'),()=>centre(MOLS.nh3).ang,106.67,'°',T2('NIST CCCBDB، هندسه‌ی تجربی: Herzberg، ۱۹۶۶','NIST CCCBDB, experimental geometry: Herzberg, 1966'),'https://cccbdb.nist.gov/expgeom2x.asp?casno=7664417'),
+  REF(T2('زاویه‌ی H–C–H در متان (°)','H–C–H angle in methane (°)'),()=>centre(MOLS.ch4).ang,Math.acos(-1/3)*180/Math.PI,'°',T2('هندسه‌ی چهاروجهی کامل، arccos(−1/3). این مقدار ریاضی است، نه اندازه‌گیری آزمایشگاهی.','Ideal tetrahedron, arccos(−1/3). This is a geometric value, not a laboratory measurement.'),'https://en.wikipedia.org/wiki/Tetrahedral_molecular_geometry')],
  cols:[col('مولکول','molecule',S=>T2(S.m.fa,S.m.en)),col('AXₙEₘ','AXₙEₘ',S=>{const c=centre(S.m);return 'AX'+c.X+(c.E?'E'+c.E:'')}),
   col('هندسه','geometry',S=>{const c=centre(S.m);return GEO[c.X+''+c.E]||'—'}),col('زاویه‌ی جدول','listed angle',S=>S.m.ang),col('زاویه از مختصات (°)','angle from coordinates (°)',S=>R2(centre(S.m).ang,1)),col('جفت ناپیوندی','lone pairs',S=>centre(S.m).E)],
  steps:[

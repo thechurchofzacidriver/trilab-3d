@@ -4,10 +4,17 @@ const T2=(fa,en)=>({fa,en});
 /* question: (text, correct index, [[option, feedback], ...]) */
 const Q=(q,a,o,transfer)=>({q,a,o:o.map(([t,f])=>({t,f})),transfer:!!transfer});
 const col=(fa,en,v)=>({h:{fa,en},v});
+/* reference row: model value vs published value. kind 'in' = a constant the model takes as input (source of the input), 'out' = a result the model computes from its own equations */
+const REF=(name,model,ref,unit,src,url,kind,note)=>({name,model,ref,unit,src,url,kind:kind||'out',note});
 const IND_N={php:T2('فنول‌فتالئین','phenolphthalein'),btb:T2('برموتیمول آبی','bromothymol blue'),mo:T2('متیل نارنجی','methyl orange')};
 const RULE_N={left:T2('چپ','left'),right:T2('راست','right'),mid:T2('میانی','midpoint'),trap:T2('ذوزنقه','trapezoid')};
 const LAB={
 proj:{ghost:0,
+ refs:[
+  REF(T2('g زمین (انتخاب مدل)','g, Earth (model choice)'),()=>9.81,9.80665,'m/s²',T2('NIST SP 330 / CODATA: شتاب استاندارد گرانش g_n (قراردادی، دقیق). مقدار واقعی از ۹٫۷۸۰ (استوا) تا ۹٫۸۳۲ (قطب) فرق می‌کند (NASA Earth Fact Sheet).','NIST SP 330 / CODATA: standard acceleration of gravity g_n (conventional, exact). The real value runs from 9.780 (equator) to 9.832 (pole) (NASA Earth Fact Sheet).'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html','in'),
+  REF(T2('g ماه','g, Moon'),()=>1.62,1.62,'m/s²',T2('NASA Moon Fact Sheet (بهروزرسانی ۲۰۲۴): گرانش سطح','NASA Moon Fact Sheet (updated 2024): surface gravity'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','in'),
+  REF(T2('g مریخ','g, Mars'),()=>3.71,3.73,'m/s²',T2('NASA Mars Fact Sheet: میانگین ۳٫۷۳ (استوا ۳٫۶۹، قطب ۳٫۷۳). مدل ۳٫۷۱ را به‌کار می‌برد.','NASA Mars Fact Sheet: mean 3.73 (equator 3.69, pole 3.73). The model uses 3.71.'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html','in'),
+  REF(T2('g مشتری','g, Jupiter'),()=>24.79,25.92,'m/s²',T2('NASA Jupiter Fact Sheet: میانگین در سطح ۱ bar برابر ۲۵٫۹۲ (استوا ۲۳٫۱۲، قطب ۲۷٫۰۱). مشتری سطح جامد ندارد و عدد به تراز مرجع بستگی دارد؛ مقدار مدل با این قرارداد نمی‌خواند.','NASA Jupiter Fact Sheet: mean at the 1 bar level 25.92 (equator 23.12, pole 27.01). Jupiter has no solid surface, so the number depends on the reference level; the model value does not follow this convention.'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html','in')],
  cols:[col('θ°','θ°',S=>S.p.ang),col('v₀','v₀',S=>S.p.v0),col('g','g',S=>+S.p.grav),col('باد','wind',S=>S.p.wind),col('برد m','range m',S=>+S.pR.toFixed(2)),col('اوج m','apex m',S=>+S.pH.toFixed(2)),col('زمان s','time s',S=>+S.pT.toFixed(2))],
  steps:[
   [T2('باد 0، جاذبه‌ی زمین، θ=30° بگذارید و «ثبت» کنید.','Wind 0, Earth gravity, θ=30°: press Record.'),r=>r.some(x=>x.p.ang===30&&x.p.wind===0&&+x.p.grav===9.81)],
@@ -69,6 +76,9 @@ riemann:{ghost:0,
    [T2('حدود 0.92','About 0.92'),T2('این مجموع قدرمطلق دو سطح است، نه انتگرال.','That is the total unsigned area, not the integral.')],
    [T2('صفر','Zero'),T2('درست: دو سهم قرینه حذف می‌شوند.','Right: the two symmetric parts cancel.')]])]},
 moon:{ghost:1,
+ refs:[
+  REF(T2('ماه سینودی (روز)','Synodic month (days)'),()=>29.530589,29.53,'d',T2('NASA Moon Fact Sheet: دوره‌ی سینودی ۲۹٫۵۳ روز (گردشده)','NASA Moon Fact Sheet: synodic period 29.53 days (rounded)'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','in',T2('مدل مقدار دقیق‌تر ۲۹٫۵۳۰۵۸۹ را به‌کار می‌برد؛ فقط تا ۲ رقم اعشار با منبع قابل‌مقایسه است.','The model uses the finer 29.530589; only two decimals can be compared with this source.')),
+  REF(T2('شیب مدار ماه نسبت به دایره‌البروج (°)','Lunar orbit inclination to the ecliptic (°)'),()=>5.145,5.145,'°',T2('NASA Moon Fact Sheet','NASA Moon Fact Sheet'),'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html','in')],
  cols:[col('سن (روز)','age (d)',S=>+(+S.p.age).toFixed(1)),col('گره°','node°',S=>S.p.node),col('فاز','phase',(S,d)=>d.phase(S)),col('روشن ٪','lit %',S=>Math.round(S.o.lit*100)),col('β°','β°',S=>+S.o.beta.toFixed(2)),
   col('گرفتگی','eclipse',S=>S.o.solar?T2('خورشیدی','solar'):S.o.lunar?T2('ماه','lunar'):T2('نیست','none'))],
  steps:[
@@ -158,6 +168,10 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
   const[a,b]=sel.map(i=>rows[i]);l.cols.forEach((c,j)=>{const tr=add(tb,'tr'),x=a.v[j],y=b.v[j],d=String(txt(x))!==String(txt(y))?'diff':'';add(tr,'th',c.h[LANG]);add(tr,'td',String(txt(x)),d);add(tr,'td',String(txt(y)),d);
    add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
   add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
+ if(l.refs?.length){add(el,'h4','📏 '+(fa?'مدل در برابر مرجع':'Model vs reference'));const tb=table(),h=add(tb,'tr');[fa?'کمیت':'Quantity',fa?'مدل':'Model',fa?'مرجع':'Reference',fa?'اختلاف':'Difference',fa?'نوع':'Kind'].forEach(x=>add(h,'th',x));
+  l.refs.forEach(r=>{const m=r.model(),dd=m-r.ref,tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',fmt(m,4)+' '+r.unit);add(tr,'td',fmt(r.ref,4)+' '+r.unit);add(tr,'td',(dd>0?'+':'')+fmt(dd,4)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
+   add(tr,'td',r.kind==='in'?(fa?'ورودی مدل':'model input'):(fa?'نتیجه‌ی مدل':'model result'))});
+  const ul=add(el,'div',undefined,'refsrc');l.refs.forEach(r=>{const li=add(ul,'p');add(li,'span',r.name[LANG]+': '+r.src[LANG]+(r.note?' '+r.note[LANG]:'')+' ');const a=add(li,'a','↗');a.href=r.url;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',(fa?'منبع: ':'Source: ')+r.name[LANG])})}
  add(el,'h4','❓ '+(fa?'خودآزمون':'Quick quiz'));const an=ansOf(id);
  l.quiz.forEach((q,n)=>{const box=add(el,'div');add(box,'p',(n+1)+'. '+(q.transfer?(fa?'[سؤال انتقالی] ':'[Transfer] '):'')+q.q[LANG]);const opts=add(box,'div',undefined,'opts'),got=an[n]?.k;
   q.o.forEach((o,k)=>btn(opts,o.t[LANG],()=>{const a=an[n]||(an[n]={n:0,first:false});a.n++;if(a.n===1)a.first=k===q.a;a.k=k;store.set('lab.ans.'+id,an);buildLab(def)},got===k?(k===q.a?'ok':'no'):''));
