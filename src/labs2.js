@@ -9,6 +9,8 @@ const two=(r,s,f)=>s.length===2&&s.every(i=>f(r[i]));
 const ords=(r,s,f)=>s.map(i=>f(r[i])).sort((a,b)=>a-b).join();
 const kT=p=>2*Math.PI/p.B;
 const carnotQ=p=>8.314*p.Th*Math.log(p.r);
+/* γ read back from the adiabat of the experiment: T V^(γ−1) = const between the start of stages 2 and 3 */
+const carnotGamma=d=>{const S={p:{Th:500,Tc:300,r:2}},a=d.state(S,1),b=d.state(S,2);return 1+Math.log(a.T/b.T)/Math.log(b.V/a.V)};
 const apparent=p=>{const a=1+p.I;return{km:p.Km*(p.inh==='comp'?a:1),vmax:p.inh==='non'?1/a:1}};
 const INH={none:T2('ندارد','none'),comp:T2('رقابتی','competitive'),non:T2('غیررقابتی','non-competitive')};
 const PRESET={shear:T2('برش','shear'),rot:T2('دوران ۹۰°','rotation 90°'),scale:T2('کشیدگی','scaling'),sym:T2('متقارن','symmetric'),refl:T2('بازتاب','reflection'),proj:T2('تصویر','projection')};
@@ -66,7 +68,11 @@ slit:{
    [T2('2','2'),T2('d/λ = 3.5 است و مرتبه‌ی 3 هنوز شرط mλ ≤ d را دارد.','d/λ = 3.5, and order 3 still satisfies mλ ≤ d.')],
    [T2('3','3'),T2('درست: m باید از d/λ = 3.5 بیشتر نشود، پس m = 3.','Right: m must not exceed d/λ = 3.5, so m = 3.')],
    [T2('4','4'),T2('4λ = 4.8 از d بزرگ‌تر است؛ چنین جهتی وجود ندارد.','4λ = 4.8 is larger than d; no such direction exists.')]],true)]},
-carnot:{ghost:0,
+carnot:{refs:[
+  REF(T2('ثابت گازها R','Gas constant R'),d=>{const q=d.state({p:{Th:500,Tc:300,r:2}},0);return q.P*q.V/q.T},8.314462618,'J mol⁻¹ K⁻¹',T2('CODATA 2022 (NIST)، مقدار دقیق','CODATA 2022 (NIST), exact'),'https://physics.nist.gov/cuu/Constants/Table/allascii.txt','in'),
+  REF(T2('γ هلیم','γ, helium'),d=>carnotGamma(d),1.66,'',T2('جدول نسبت گرمای ویژه (Wikipedia): هلیم ۱٫۶۶ در ۲۰°C','Heat capacity ratio table (Wikipedia): helium 1.66 at 20°C'),'https://en.wikipedia.org/wiki/Heat_capacity_ratio','in',T2('مدل گاز آرمانی تک‌اتمی γ=5/3 دارد.','The model is an ideal monatomic gas with γ=5/3.')),
+  REF(T2('γ آرگون','γ, argon'),d=>carnotGamma(d),1.67,'',T2('جدول نسبت گرمای ویژه (Wikipedia): آرگون ۱٫۶۷۰ در ۲۰°C','Heat capacity ratio table (Wikipedia): argon 1.670 at 20°C'),'https://en.wikipedia.org/wiki/Heat_capacity_ratio','in')],
+ ghost:0,
  cols:[col('T_h','T_h',S=>S.p.Th),col('T_c','T_c',S=>S.p.Tc),col('V₂/V₁','V₂/V₁',S=>S.p.r),col('η ٪','η %',S=>R2((1-S.p.Tc/S.p.Th)*100,1)),col('Q_h (J)','Q_h (J)',S=>Math.round(carnotQ(S.p))),col('Q_c (J)','Q_c (J)',S=>Math.round(8.314*S.p.Tc*Math.log(S.p.r))),col('W (J)','W (J)',S=>Math.round(carnotQ(S.p)-8.314*S.p.Tc*Math.log(S.p.r)))],
  steps:[
   [T2('T_h=500، T_c=300 و V₂/V₁=2 را ثبت کنید.','Record T_h=500, T_c=300 and V₂/V₁=2.'),r=>r.some(x=>x.p.Th===500&&x.p.Tc===300&&same(x.p.r,2,.01))],

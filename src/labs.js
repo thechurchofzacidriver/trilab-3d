@@ -175,7 +175,10 @@ lens:{ghost:0,
    [T2('dᵢ=6 و m=−2','dᵢ=6 and m=−2'),T2('درست: 1/dᵢ = 1/2 − 1/3 = 1/6.','Right: 1/dᵢ = 1/2 − 1/3 = 1/6.')],
    [T2('dᵢ=1.2 و m=−0.4','dᵢ=1.2 and m=−0.4'),T2('این از جمع وارون‌ها به‌جای تفاضل می‌آید.','That comes from adding the reciprocals instead of subtracting.')],
    [T2('dᵢ=−6 و m=2','dᵢ=−6 and m=2'),T2('dₒ > f است، پس تصویر حقیقی است.','dₒ > f, so the image is real.')]],true)]},
-refraction:{ghost:0,
+refraction:{refs:[
+  REF(T2('ضریب شکست آب','Refractive index of water'),()=>1.33,1.333,'',T2('فهرست ضریب‌های شکست (Wikipedia): آب ۱٫۳۳۳ در ۵۸۹٫۲۹ nm و ۲۰°C','List of refractive indices (Wikipedia): water 1.333 at 589.29 nm and 20°C'),'https://en.wikipedia.org/wiki/List_of_refractive_indices','in',T2('لغزنده با گام ۰٫۰۱ کار می‌کند؛ نزدیک‌ترین مقدار ۱٫۳۳ است. ضریب شکست به طول‌موج و دما بستگی دارد.','The slider steps by 0.01, so the nearest setting is 1.33. The index depends on wavelength and temperature.')),
+  REF(T2('ضریب شکست الماس','Refractive index of diamond'),()=>2.42,2.417,'',T2('فهرست ضریب‌های شکست (Wikipedia): الماس ۲٫۴۱۷ در ۵۸۹٫۲۹ nm','List of refractive indices (Wikipedia): diamond 2.417 at 589.29 nm'),'https://en.wikipedia.org/wiki/List_of_refractive_indices','in',T2('بیشینه‌ی لغزنده ۲٫۴۲ است.','The slider maximum is 2.42.'))],
+ ghost:0,
  cols:[col('θ₁°','θ₁°',S=>S.p.t),col('n₁','n₁',S=>S.p.n1),col('n₂','n₂',S=>S.p.n2),col('θ₂°','θ₂°',S=>{const a=snl(S.p);return a==null?T2('بازتاب کلی','total reflection'):R2(a,1)}),col('n₁ sin θ₁','n₁ sin θ₁',S=>R2(S.p.n1*Math.sin(S.p.t*DEG),3)),col('n₂ sin θ₂','n₂ sin θ₂',S=>{const a=snl(S.p);return a==null?'—':R2(S.p.n2*Math.sin(a*DEG),3)})],
  steps:[
   [T2('هوا (n₁=1) به شیشه (n₂=1.5) با θ₁=45° را ثبت کنید.','Record air (n₁=1) to glass (n₂=1.5) at θ₁=45°.'),r=>r.some(x=>x.p.t===45&&same(x.p.n1,1)&&same(x.p.n2,1.5)),
