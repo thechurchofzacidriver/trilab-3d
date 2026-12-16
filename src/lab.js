@@ -115,7 +115,7 @@ const needPred=(id,l,rows,sel)=>{const c=curStep(l,rows,sel);return c>=0&&!!l.st
 const rowsOf=id=>DATA[id]||(DATA[id]=store.get('lab.'+id,[]));
 const selOf=id=>SEL[id]||(SEL[id]=[]);
 const txt=v=>v&&typeof v==='object'?v[LANG]:v;
-const ghosts=id=>!LAB[id]?[]:selOf(id).map((i,k)=>({name:T2('حالت '+'AB'[k],'State '+'AB'[k]),color:k?'#ff5ecf':'#ffffff',dash:[4,3],pts:rowsOf(id)[i]?.line||[]}));
+const ghosts=id=>!LAB[id]||LAB[id].ghost===null?[]:selOf(id).map((i,k)=>({name:T2('حالت '+'AB'[k],'State '+'AB'[k]),color:k?'#ff5ecf':'#ffffff',dash:[4,3],pts:rowsOf(id)[i]?.line||[]}));
 function record(){const d=CUR.def,l=LAB[d.id],S=CUR.S;if(!S||!l)return;const rows=rowsOf(d.id);if(needPred(d.id,l,rows,selOf(d.id)))return;
  if(rows.length>=MAXROWS){rows.shift();SEL[d.id]=selOf(d.id).filter(i=>i).map(i=>i-1)}
  rows.push({p:{...S.p},v:l.cols.map(c=>c.v(S,d)),line:((d.chart&&d.chart(S).lines[l.ghost])?.pts||[]).map(([x,y])=>[+x.toFixed(3),+y.toFixed(3)])});
@@ -170,7 +170,7 @@ function buildLab(def){const el=$('#lab'),l=LAB[def.id];el.innerHTML='';if(!l)re
  if(sel.length===2){add(el,'h4','⚖️ '+(fa?'مقایسه‌ی دو حالت':'Compare two states'));const tb=table(),h=add(tb,'tr');['','A','B','B − A'].forEach(x=>add(h,'th',x));
   const[a,b]=sel.map(i=>rows[i]);l.cols.forEach((c,j)=>{const tr=add(tb,'tr'),x=a.v[j],y=b.v[j],d=String(txt(x))!==String(txt(y))?'diff':'';add(tr,'th',c.h[LANG]);add(tr,'td',String(txt(x)),d);add(tr,'td',String(txt(y)),d);
    add(tr,'td',typeof x==='number'&&typeof y==='number'?fmt(y-x,4):'')});
-  add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
+  if(l.ghost!==null)add(el,'p',fa?'دو منحنی خط‌چین در «نمودار زنده» (📈) همین دو حالت‌اند.':'The dashed curves in the live chart (📈) are these two states.')}
  if(l.refs?.length){add(el,'h4','📏 '+(fa?'مدل در برابر مرجع':'Model vs reference'));const tb=table(),h=add(tb,'tr');[fa?'کمیت':'Quantity',fa?'مدل':'Model',fa?'مرجع':'Reference',fa?'اختلاف':'Difference',fa?'نوع':'Kind'].forEach(x=>add(h,'th',x));
   l.refs.forEach(r=>{const m=r.model(def),dd=m-r.ref,F=x=>x&&Math.abs(x)<.01?(+x).toExponential(3):fmt(x,4),tr=add(tb,'tr');add(tr,'th',r.name[LANG]);add(tr,'td',F(m)+(r.unit?' '+r.unit:''));add(tr,'td',F(r.ref)+(r.unit?' '+r.unit:''));add(tr,'td',(dd>0?'+':'')+F(dd)+(r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''),Math.abs(dd)>1e-9?'diff':'');
    add(tr,'td',r.kind==='in'?(fa?'ورودی مدل':'model input'):(fa?'نتیجه‌ی مدل':'model result'))});
