@@ -1,4 +1,4 @@
-// data/elements.json against the published values in data/elements_ref.json (NIST ASD ionisation energies, CIAAW abridged atomic weights, Cordero 2008 covalent radii).
+// data/elements.json against the published values in data/elements_ref.json (NIST ASD ionisation energies, CIAAW abridged atomic weights, Cordero 2008 covalent radii, Allred 1961 electronegativities).
 const d=require('../data/elements.json'),R=require('../data/elements_ref.json'),errs=[];
 const ok=(c,m)=>{if(!c)errs.push(m)};
 ok(d.length===118,'118 elements');d.forEach((e,i)=>ok(e[0]===i+1,'order at '+(i+1)));
@@ -7,6 +7,7 @@ for(const[z,w]of Object.entries(R.atomicWeight))ok(Math.abs(d[z-1][3]-w)<1e-9,d[
 ok(Object.keys(R.ionisation_eV).length===103,'ionisation reference Z 1-103');
 for(let z=1;z<=118;z++){const r=z<=96?R.covalentRadius_pm[z]:null;ok(d[z-1][6]===r,d[z-1][1]+' covalent radius '+d[z-1][6]+' vs '+r)}
 for(const[z,c]of Object.entries(R.predictedConfiguration))ok(d[z-1][4]===c,d[z-1][1]+' configuration '+d[z-1][4]);
+for(const[z,v]of Object.entries(R.electronegativity))ok(d[z-1][5]===v,d[z-1][1]+' electronegativity '+d[z-1][5]+' vs '+v);
 // electron count of every configuration equals Z
 const CORE={He:2,Ne:10,Ar:18,Kr:36,Xe:54,Rn:86};
 for(const e of d){const m=e[4].match(/^\[(\w+)\]/),n=(m?CORE[m[1]]:0)+[...e[4].matchAll(/\d[spdf](\d+)/g)].reduce((a,x)=>a+ +x[1],0);ok(n===e[0],e[1]+' configuration has '+n+' electrons')}
