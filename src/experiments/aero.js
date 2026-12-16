@@ -62,7 +62,7 @@ const plane=(C,col)=>{const T=C.T,g=new T.Group(),mats=[],M=(geo)=>{const mt=new
 /* ---------- 1 · standard atmosphere ---------- */
 const QS=[['T','دما T (K)','Temperature T (K)'],['p','log₁₀ فشار p (Pa)','log₁₀ pressure p (Pa)'],['rho','log₁₀ چگالی ρ (kg/m³)','log₁₀ density ρ (kg/m³)'],['a','تندی صوت a (m/s)','Speed of sound a (m/s)']];
 const qval=(at,q)=>q==='T'?at.T:q==='p'?Math.log10(at.p):q==='rho'?Math.log10(at.rho):at.a;
-EXPS.push({id:'isa',tools:{atZ},subj:'phys',lvl:0,glow:.3,floorY:-5.6,cam:{p:[9,1,14],t:[0,-.8,0]},
+EXPS.push({id:'isa',tools:{atZ,atH},subj:'phys',lvl:0,glow:.3,floorY:-5.6,cam:{p:[9,1,14],t:[0,-.8,0]},
 name:tag('جو استاندارد ISA','Standard Atmosphere (ISA)'),tag:tag('دما، فشار و چگالی تا ۸۶ کیلومتر','Temperature, pressure & density to 86 km'),
 desc:tag('ستون جو در هفت لایه‌ی رنگی؛ ارتفاع برای دیده‌شدن همه‌ی لایه‌ها فشرده شده است. منحنی طلایی دما و منحنی آبی چگالی (لگاریتمی) است. روی ستون کلیک کنید تا ارتفاع عوض شود. «روز غیراستاندارد» کل نمودار دما را بالا یا پایین می‌برد.','The atmosphere as seven coloured layers; height is compressed so every layer shows. The gold curve is temperature and the blue one density (log). Click the column to change altitude. A “non-standard day” shifts the whole temperature profile.'),
 formula:'T = Tb + L(H − Hb) ,  p/pb = (T/Tb)^(−g₀/(R L)) ,  p = ρRT',icon:'M4 20h16M6 16h12M8 12h8M10 8h4M12 4v0',

@@ -14,7 +14,12 @@ const sv=(x,a,v)=>x.p.alt===a&&x.p.tas===v&&x.p.dT===0;
 const fv=(x,v,n)=>x.p.tas===v&&near(x.p.n,n,.01)&&x.p.alt===2&&x.p.mass===1200;
 const rv=(x,isp,F)=>x.p.m0===12&&x.p.mf===3&&x.p.isp===isp&&x.p.F===F;
 Object.assign(LAB,{
-isa:{ghost:0,
+isa:{refs:[
+  REF(T2('فشار در ۱۱ km ژئوپتانسیلی','Pressure at 11 km geopotential'),d=>d.tools.atH(11000).p,22632,'Pa',T2('جدول لایه‌های جو استاندارد بین‌المللی (Wikipedia)، ارتفاع ژئوپتانسیلی','International Standard Atmosphere layer table (Wikipedia), geopotential altitude'),'https://en.wikipedia.org/wiki/International_Standard_Atmosphere','out'),
+  REF(T2('فشار در ۲۰ km ژئوپتانسیلی','Pressure at 20 km geopotential'),d=>d.tools.atH(20000).p,5474.9,'Pa',T2('جدول لایه‌های جو استاندارد بین‌المللی (Wikipedia)، ارتفاع ژئوپتانسیلی','International Standard Atmosphere layer table (Wikipedia), geopotential altitude'),'https://en.wikipedia.org/wiki/International_Standard_Atmosphere','out'),
+  REF(T2('چگالی در ۱۱ km ژئوپتانسیلی','Density at 11 km geopotential'),d=>d.tools.atH(11000).rho,0.3639,'kg/m³',T2('جدول لایه‌های جو استاندارد بین‌المللی (Wikipedia)، ارتفاع ژئوپتانسیلی','International Standard Atmosphere layer table (Wikipedia), geopotential altitude'),'https://en.wikipedia.org/wiki/International_Standard_Atmosphere','out'),
+  REF(T2('تندی صوت در سطح دریا','Speed of sound at sea level'),d=>d.tools.atH(0).a,340.294,'m/s',T2('مقدار سطح دریای جو استاندارد (W. H. Mason، Virginia Tech، پیوست جو استاندارد)','Standard atmosphere sea-level value (W. H. Mason, Virginia Tech, atmosphere appendix)'),'https://archive.aoe.vt.edu/mason/Mason_f/CAtxtAppE7.pdf','out')],
+ ghost:0,
  cols:[col('z km','z km',S=>S.p.alt),col('ΔT K','ΔT K',S=>S.p.dT),col('T K','T K',(S,d)=>R2(at(S,d).T,1)),col('p Pa','p Pa',(S,d)=>R2(at(S,d).p,0)),col('ρ kg/m³','ρ kg/m³',(S,d)=>R2(at(S,d).rho,4)),col('a m/s','a m/s',(S,d)=>R2(at(S,d).a,1))],
  steps:[
   [T2('ارتفاع 11 km و انحراف 0 را ثبت کنید.','Record altitude 11 km with offset 0.'),r=>r.some(x=>is(x,11,0))],

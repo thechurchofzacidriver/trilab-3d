@@ -135,6 +135,10 @@ function labReportHTML(lang){const fa=lang==='fa',tr=o=>o[lang]??o.en,E=v=>Strin
   if(ps.length){h+=`<h3>${fa?'پیش‌بینی‌ها':'Predictions'}</h3><ul>`+ps.map(([[,,pd],i])=>{const ok=pr[i]===pd.a;np++;if(ok)nr++;
    return`<li class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${E(tr(pd.q))}<br>${fa?'پیش‌بینی شما':'Your prediction'}: ${E(tr(pd.o[pr[i]]))}${ok?'':' · '+(fa?'درست':'Correct')+': '+E(tr(pd.o[pd.a]))}</li>`}).join('')+'</ul>'}
   if(rows.length)h+=`<h3>${fa?'جدول داده':'Data table'}</h3><table><tr>${l.cols.map(c=>`<th>${E(tr(c.h))}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.v.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(l.refs?.length&&e){const F=x=>x&&Math.abs(x)<.01?(+x).toExponential(3):fmt(x,4),u=r=>r.unit?' '+r.unit:'';
+   h+=`<h3>${fa?'مدل در برابر مرجع':'Model vs reference'}</h3><table><tr>${(fa?['کمیت','مدل','مرجع','اختلاف','نوع']:['Quantity','Model','Reference','Difference','Kind']).map(x=>`<th>${x}</th>`).join('')}</tr>${l.refs.map(r=>{const m=r.model(e),dd=m-r.ref;
+    return`<tr><th>${E(tr(r.name))}</th><td dir="ltr">${E(F(m)+u(r))}</td><td dir="ltr">${E(F(r.ref)+u(r))}</td><td dir="ltr">${(dd>0?'+':'')+E(F(dd))}${r.ref?' ('+fmt(dd/r.ref*100,2)+'%)':''}</td><td>${r.kind==='in'?(fa?'ورودی مدل':'model input'):(fa?'نتیجه‌ی مدل':'model result')}</td></tr>`}).join('')}</table>`+
+    l.refs.map(r=>`<p class="m">${E(tr(r.name))}: ${E(tr(r.src))}${r.note?' '+E(tr(r.note)):''} <bdi dir="ltr">${E(r.url)}</bdi></p>`).join('')}
   const qs=l.quiz.map((q,n)=>[q,n]).filter(([,n])=>an[n]);
   if(qs.length){h+=`<h3>${fa?'خودآزمون':'Quick quiz'}</h3><ul>`+qs.map(([q,n])=>{const a=an[n],ok=a.k===q.a;nq++;if(a.first)nf++;
    return`<li class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${E((q.transfer?(fa?'[انتقالی] ':'[Transfer] '):'')+tr(q.q))}<br>${fa?'تلاش':'Tries'}: ${a.n} · ${a.first?(fa?'درست در تلاش اول':'right on the first try'):(fa?'نه در تلاش اول':'not on the first try')}</li>`}).join('')+'</ul>'}
