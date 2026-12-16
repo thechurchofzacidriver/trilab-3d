@@ -67,7 +67,7 @@ chart(S){return{x:'t (s)',y:'ε (V)',lines:[{name:tag('نیروی محرکه‌�
 pick(){},
 primary(S,C){S.p.pole=S.p.pole==='n'?'s':'n';buildParams();this.onParam(S);C.api.note(4,tag('قطب برگشت','Flipped'))},
 read(S){const{N,a,v}=S.p,A=a/100;return[['ε (V)',fmt(S.e,3)],[tag('بیشینه‌ی |ε| (V)','Peak |ε| (V)'),fmt(emf(N,A,A/2,v),3)],['Φ (µWb)',fmt(phi(A,S.z)*1e6,2)],[tag('مکان آهنربا (cm)','Magnet at (cm)'),fmt(S.z*100,1)]]},
-energy:S=>clamp(Math.abs(S.e),.1,.8)});
+energy:S=>clamp(Math.abs(S.e),.1,.8),tools:{emf,phi,MU0}});
 Object.assign(GUIDE,{
 gauss:G(1,'بار را درون سطح جابه‌جا کنید؛ آیا Φ عوض می‌شود؟','وقتی بار بیرون است، چرا شار کل صفر است ولی سطح رنگی است؟','Move the charge around inside; does Φ change?','With the charge outside, why is the net flux zero although the surface is coloured?'),
 capacitor:G(1,'باتری را جدا کنید و فاصله را دو برابر کنید؛ V و U چه می‌شوند؟','همین کار را با باتری وصل تکرار کنید.','Disconnect the battery and double the gap; what happens to V and U?','Repeat with the battery connected.'),
