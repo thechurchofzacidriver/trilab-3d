@@ -169,6 +169,7 @@ name:tag('واکنش–انتشار','Reaction–Diffusion'),tag:tag('مدل Gra
 desc:tag('دو ماده واکنش می‌دهند و با سرعت‌های متفاوت پخش می‌شوند. از همین رقابت، لکه و راه‌راه و مرجان پدید می‌آید. کلیک کنید تا بذر تازه بکارید.','Two chemicals react and diffuse at different rates, producing spots, stripes and coral. Click to plant a seed.'),
 formula:'∂u/∂t = Dᵤ∇²u − uv² + f(1−u) ,  ∂v/∂t = Dᵥ∇²v + uv² − (f+k)v',icon:'M12 12m-9 0a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 9h.01M15 10h.01M11 15h.01M16 16h.01M12 7h.01',
 params:[PL('pre','الگو','Pattern',[['coral','مرجان','Coral'],['spots','تقسیم لکه','Dividing spots'],['maze','هزارتو','Maze']],'coral',true),PR('spd','سرعت','Speed',1,16,1,8),PB('go','بذرهای تازه','New seeds','primary',true)],
+tools:{disc:(f,k)=>1-4*(f+k)**2/f,cover:v=>{let c=0;for(const x of v)if(x>.15)c++;return c/v.length}},
 FK:{coral:[.0545,.062],spots:[.0367,.0649],maze:[.029,.057]},
 init(S,C){const n=96;S.n=n;S.u=new Float32Array(n*n).fill(1);S.v=new Float32Array(n*n);S.u2=S.u.slice();S.v2=S.v.slice();S.it=0;S.f=makeField(C,n);S.cov=series(300);for(let i=0;i<7;i++)this.seed(S,rnd(n)|0,rnd(n)|0);this.paint(S)},
 seed(S,cx,cy){const n=S.n;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=((cy+y+n)%n)*n+(cx+x+n)%n;S.u[i]=.5;S.v[i]=.25+rnd(.1)}},

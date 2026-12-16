@@ -1,0 +1,43 @@
+// The guided labs of src/labs8.js (calabi, entropy, gas, galaxy, gw, grayscott, montecarlo): every step through the real controls; exact columns against independent formulas, random ones only within bounds.
+const {chromium}=require('playwright'),path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const errs=[],base='file://'+path.resolve(__dirname,'../dist/index.html'),ok=(c,m)=>{if(!c)errs.push(m)},near=(a,e,t=.02,m='')=>ok(typeof a==='number'&&Math.abs(a-e)<=t,m+' got '+a+' expected '+e);
+ const ONLY=process.env.ONLY;const run=async(id,fn,opt={})=>{if(ONLY&&ONLY!==id)return;const ctx=await b.newContext({viewport:{width:1360,height:900}}),pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(id+' pageerror '+e.stack.slice(0,500)));
+  await pg.addInitScript(fixed=>{window.__raf=[];window.requestAnimationFrame=f=>__raf.push(f);window.__T=1000;if(fixed)performance.now=()=>window.__T},!!opt.fixedClock);
+  await pg.goto(base+'#'+id);await pg.waitForFunction(()=>__raf.length,null,{timeout:60000});
+  const step=n=>pg.evaluate(async n=>{for(let i=0;i<n;i++){__T+=50;__raf.splice(0).forEach(f=>f(__T));await new Promise(r=>setTimeout(r,8))}},n);await step(6);
+  const set=async(label,v)=>{await pg.evaluate(([label,v])=>{const row=[...document.querySelectorAll('#paramRows > *')].find(r=>r.textContent.trim().startsWith(label));if(!row)throw new Error('no control '+label);const el=row.querySelector('input,select');if(el.type==='checkbox'){el.checked=!!+v;}else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))},[label,String(v)]);await step(2)};
+  const btn=async n=>{await pg.click(`#paramRows button >> nth=${n}`);await step(2)};
+  const plus=async label=>{await pg.click(`#paramRows button[aria-label="${label} +"]`);await step(4)};
+  const minus=async label=>{await pg.click(`#paramRows button[aria-label="${label} −"]`);await step(4)};
+  const locked=()=>pg.$eval('#lab .rec',e=>e.disabled);
+  const pred=async k=>{ok(await locked(),id+': Record must be locked before the prediction');await pg.click(`#lab .pred:has(.opts button:not([disabled])) .opts button >> nth=${k}`)};
+  const rec=async()=>{ok(!(await locked()),id+': Record must be open');await pg.click('#lab .rec');await step(1)};
+  const mark=async(i,j)=>{for(const k of[i,j])await pg.click(`#lab .pick >> nth=${k}`)};
+  const rows=()=>pg.evaluate(id=>JSON.parse(localStorage.getItem('trilab.lab.'+id)),id);
+  const all=async()=>{const d=await pg.$$eval('#lab li.done',l=>l.length),n=await pg.$$eval('#lab ol>li',l=>l.length);ok(d===n&&n>=3,id+' steps '+d+'/'+n)};
+  try{await fn({pg,step,set,btn,plus,minus,pred,rec,mark,rows,all})}catch(e){errs.push(id+' threw '+e.message.split('\n')[0]);console.log(id,'rows',JSON.stringify(await rows().catch(()=>0)).slice(0,400),(await pg.textContent('#lab').catch(()=>'')).slice(0,300));await ctx.close();return}
+  ok((await pg.$$eval('#lab .pred .fb',e=>e.length))>=1,id+': no revealed prediction');
+  ok((await pg.$$eval('#lab ol>li .pred',e=>e.length))>=1,id+': no prediction box');
+  const nq=await pg.$$eval('#lab h4',h=>h.length);ok(nq>=3,id+' lab sections '+nq);
+  const q=await pg.$$eval('#lab .opts',o=>o.length);ok(q>=3,id+' quiz blocks '+q);
+  /* English */
+  await pg.keyboard.press('Escape');await pg.evaluate(()=>document.activeElement.blur());await pg.keyboard.press('KeyL');await step(3);
+  const t=await pg.textContent('#lab');ok(!/[؀-ۿ]/.test(t),id+': Persian text left in English lab: '+(t.match(/.{0,30}[؀-ۿ].{0,30}/)||[''])[0]);ok(!/undefined|NaN|\[object/.test(t),id+': bad text in lab '+(t.match(/.{0,60}(undefined|NaN|\[object).{0,30}/)||[''])[0]);
+  await ctx.close()};
+ const click=(pg,t)=>pg.evaluate(t=>[...document.querySelectorAll('#paramRows button')].find(b=>b.textContent.includes(t)).click(),t);
+ await run('calabi',async({set,plus,minus,pred,rec,mark,rows,all})=>{await rec();await pred(1);await minus('توان n');await rec();await pred(2);await plus('توان n');await plus('توان n');await rec();await pred(1);await set('زاویه',1.3);await rec();await all();
+  const r=await rows();[[4,16,3],[3,9,1],[5,25,6],[5,25,6]].forEach(([n,p,g],i)=>ok(r[i].v[0]===n&&r[i].v[1]===p&&r[i].v[3]===n&&r[i].v[4]===g,'calabi '+JSON.stringify(r[i].v)))});
+ await run('entropy',async({set,step,pred,rec,mark,rows,all})=>{await pred(2);await step(300);await rec();await pred(2);await set('شمار',4);await rec();await pred(1);await set('شمار',300);await step(300);await rec();await mark(1,2);await all();
+  const r=await rows(),lnC=(n,k)=>{let s=0;for(let i=1;i<=k;i++)s+=Math.log((n-k+i)/i);return s};r.forEach((x,i)=>{const[N,l,S,Sm,f,p]=x.v;near(S,lnC(N,l),.006,'S '+i);near(Sm,lnC(N,N>>1),.006,'Smax '+i);near(p,-N*Math.log10(2),.006,'logP '+i)});ok(r[2].v[4]>.9,'N=300 mixed '+r[2].v[4])});
+ await run('gas',async({set,step,pred,rec,mark,rows,all})=>{await step(100);await rec();await pred(1);await set('طول',2);await step(100);await rec();await pred(0);await set('طول',4);await set('دما',4);await step(100);await rec();await mark(0,2);await all();
+  const r=await rows();[[2,288,200],[2,144,200],[4,288,200]].forEach(([T,V,N],i)=>{near(r[i].v[3],N*T/V,.006,'NkT/V '+i);ok(r[i].v[5]>.85&&r[i].v[5]<1.3,'gas ratio '+i+' '+r[i].v[5])})});
+ await run('galaxy',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(1);await set('جرم هسته',9000);await rec();await pred(2);await set('شمار',100);await rec();await set('شمار',350);await mark(0,1);await all();
+  const r=await rows(),v=(M,x)=>Math.sqrt(M*x*x/(x*x+.25)**1.5);[4500,9000,9000].forEach((M,i)=>{near(r[i].v[3],v(M,4),.006,'v4 '+i);near(r[i].v[4],v(M,12),.006,'v12 '+i);near(r[i].v[5],8*Math.PI/v(M,4),.006,'T4 '+i)})});
+ await run('gw',async({set,step,pg,pred,rec,rows,all})=>{await click(pg,'چرخه');await step(1);await set('در حال اجرا',0);await rec();await pred(1);await set('جرم کل',9000);await rec();await pred(1);await set('جرم کل',4500);await set('در حال اجرا',1);await step(460);await set('در حال اجرا',0);await rec();await all();
+  const r=await rows();r.forEach((x,i)=>{near(x.v[4],144/Math.PI**2,.02,'f2a3/M '+i);near(x.v[3],12/Math.PI*Math.sqrt(x.v[0]/x.v[2]**3),x.v[3]*.01,'f '+i)});near(r[1].v[3]/r[0].v[3],Math.SQRT2,.01,'sqrt M')});
+ await run('grayscott',async({set,step,pred,rec,rows,all})=>{await step(70);await rec();await pred(1);await set('الگو','spots');await step(70);await rec();await pred(1);await set('الگو','maze');await step(70);await rec();await all();
+  const r=await rows();[[.0545,.062],[.0367,.0649],[.029,.057]].forEach(([f,k],i)=>{near(r[i].v[3],1-4*(f+k)**2/f,.001,'disc '+i);ok(r[i].v[4]>=500&&r[i].v[5]>0&&r[i].v[5]<100,'gs '+JSON.stringify(r[i].v))})});
+ await run('montecarlo',async({set,step,pg,pred,rec,rows,all})=>{await set('نقطه در',100);await click(pg,'از نو');await step(60);await rec();await pred(0);await set('نقطه در',3000);await step(260);await rec();await pred(1);await click(pg,'از نو');await step(260);await rec();await all();
+  const r=await rows();r.forEach((x,i)=>{const[N,n,pi,e,sd]=x.v;near(pi,4*n/N,.0001,'pi '+i);near(sd,1.6422/Math.sqrt(N),.0002,'sd '+i);ok(e<6*sd,'error far '+i)})});
+ console.log('labs_misc:',errs.length,'errors');errs.forEach(e=>console.log(e));await b.close();process.exit(errs.length?1:0)})();
