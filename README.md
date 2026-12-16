@@ -36,6 +36,6 @@ npm test           # باز کردن همه‌ی آزمایش‌ها در Chromi
 یک `EXPS.push({...})` در `src/experiments/` بنویسید، شناسه‌اش را در `BRANCHES` (فایل `src/kit.js`) و نام فایل را در `build.py` بیفزایید.
 
 ## سپاس
-Three.js (MIT) · periodic-table (ISC) · فونت‌های Vazirmatn، Space Grotesk و JetBrains Mono (OFL).
+Three.js (MIT) · periodic-table (ISC؛ انرژی یونش از NIST ASD و جرم اتمی از CIAAW) · فونت‌های Vazirmatn، Space Grotesk و JetBrains Mono (OFL).
 
 مدل‌ها آموزشی‌اند؛ برچسب «کمی/کیفی» هر آزمایش را ببینید.
