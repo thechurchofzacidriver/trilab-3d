@@ -17,10 +17,10 @@ Accelerating masses emit gravitational waves, the orbit loses energy, and freque
 = LIGO, 2015.
 
 ## Limits of the model
-- The inspiral path comes from a prescribed law a = 1.1 + 6.9(1−τ)^2.2, not from energy loss; in general relativity the separation shrinks as (t_c−t)^(1/4) during inspiral. The orbital speed uses Newtonian Kepler √(M/a³).
-- The wave frequency (“a.u.”) and the chirp sound (between 55 and 315 Hz) come from a quadratic mapping, not the relation f ∝ (t_c−t)^(−3/8) shown in the formula; it only shows the rising trend.
-- The waves are damped concentric rings emitted every 0.5 s during inspiral with arbitrary amplitude, at most 10 at once; the real quadrupole pattern, polarisation and beaming are not in the model.
-- The spacetime grid is a teaching picture of potential wells (−m/(1+0.55d²)), not a solution of Einstein's equations. The merger and ringdown are a fixed sequence; numerical relativity and quasi-normal frequencies for the given mass and spin are not computed.
+- The inspiral uses the leading-order general-relativity result for a circular orbit of equal masses: a⁴ falls linearly in time and the orbital speed follows Kepler √(M/a³). Post-Newtonian corrections, spin and eccentricity are left out; close to merger only numerical relativity is accurate.
+- Units are arbitrary and “time to merger” sets the display time scale; in reality that time follows from the masses and the initial separation. The sound is 5 times the model wave frequency.
+- The wave on the grid is the quadrupole pattern in the orbital plane (two spiral arms, amplitude inverse to distance); the second polarisation and the dependence on viewing angle are not shown, it is faded near the centre, and in the last instant its wavelength is finer than the grid.
+- The grid is a teaching picture, not a solution of Einstein’s equations. Merger and ringdown are illustrative: a damped oscillation at the last frequency; the quasi-normal frequencies of the final black hole are not computed.
 
 ## Further reading
 The LIGO website

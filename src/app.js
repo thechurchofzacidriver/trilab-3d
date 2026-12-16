@@ -164,7 +164,7 @@ energy(S){return clamp(Math.abs(S.st[0])/22,.1,.9)}});
 
 EXPS.push({id:'calabi',subj:'math',lvl:3,floorY:-6,cam:{p:[10,8,12],t:[0,0,0]},
 name:{fa:'خمینه‌ی کالابی–یائو',en:'Calabi–Yau Manifold'},tag:{fa:'هندسه‌ی ابعاد پنهان',en:'Geometry of hidden dimensions'},
-desc:{fa:'برشی سه‌بعدی از خم فرما z₁ⁿ+z₂ⁿ=1 در فضای چهاربعدی — تصویری آموزشی از خانواده‌ی کالابی–یائو؛ خمینه‌ی شش‌بعدی نظریه‌ی ریسمان نیست. n را تغییر دهید و زاویه‌ی تصویر α را بچرخانید.',en:'A 3D slice of the Fermat curve z₁ⁿ+z₂ⁿ=1 in 4-space — a teaching picture from the Calabi–Yau family, not the six-dimensional manifold of string theory. Change n and rotate the projection angle α.'},
+desc:{fa:'خم z₁ⁿ+z₂ⁿ=1 برشی دوبعدی از خمینه‌ی فرمای درجه‌ی n است و آن خمینه برای n از 3 به بالا کالابی–یائو است: با n=3 خود همین خم (یک چنبره)، با n=5 خمینه‌ی شش‌بعدی آشنا در نظریه‌ی ریسمان که اینجا فقط برشی از آن را می‌بینید. n=2 کالابی–یائو نیست. n را تغییر دهید و زاویه‌ی تصویر α را بچرخانید.',en:'The curve z₁ⁿ+z₂ⁿ=1 is a two-dimensional slice of the degree-n Fermat manifold, which is Calabi–Yau for n of 3 and above: for n=3 it is this curve itself (a torus); for n=5 it is the six-dimensional space familiar from string theory, of which you see only a slice. n=2 is not Calabi–Yau. Change n and rotate the projection angle α.'},
 formula:'z₁ⁿ + z₂ⁿ = 1 ,  (x,y,z) = (Re z₁, Re z₂, Im z₁·cosα + Im z₂·sinα)',
 icon:'M12 3l8 5v8l-8 5-8-5V8l8-5zM12 3v18M4 8l16 8M20 8L4 16',
 params:[PST('n','توان n','Power n',2,7,4),PR('alpha','زاویه‌ی تصویر α','Projection α',0,1.57,.01,.6),PR('expl','شکوفایی برگ‌ها','Petal explode',0,2,.05,0),
@@ -357,19 +357,28 @@ name:{fa:'امواج گرانشی',en:'Gravitational Waves'},tag:{fa:'ادغام
 desc:{fa:'دو سیاه‌چاله به گرد هم می‌چرخند، مدار تنگ‌تر می‌شود و بسامد موج بالا می‌رود — همان «جیرجیرک» لایگو. صدای جیرجیرک را می‌شنوید و موج‌ها را روی توری فضا-زمان می‌بینید؛ پس از ادغام، حلقه‌ی فرونشست و چرخه‌ی نو.',en:'Two black holes spiral together, the orbit tightens and the wave frequency rises — the LIGO "chirp". You hear the chirp and see ripples on the spacetime grid; after merger comes ringdown and a new cycle.'},
 formula:'f(t) ∝ (t_c − t)^(−3/8) ,  f_gw = 2·f_orb',
 icon:'M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0M12 12h.01',
-tools:{fgw:(M,a)=>Math.sqrt(M/Math.pow(a,3))/Math.PI*12},
+/* leading-order (Peters) inspiral: a^4 falls linearly in time, from a0=8 to the merger separation 1.1 after `dur` seconds;
+ tc(a,dur) is the time left to the (point-mass) coalescence, so f_gw ∝ (t_c − t)^(−3/8) holds exactly */
+tools:{fgw:(M,a)=>Math.sqrt(M/Math.pow(a,3))/Math.PI*12,
+ sep:tau=>Math.pow(Math.pow(1.1,4)+(4096-Math.pow(1.1,4))*(1-tau),.25),
+ tc:(a,dur)=>dur*Math.pow(a,4)/(4096-Math.pow(1.1,4))},
 params:[PR('M','جرم کل M','Total mass M',2000,9000,100,4500),PR('dur','زمان تا ادغام','Time to merger',8,60,1,24),
 PR('amp','دامنه‌ی موج','Ripple amplitude',0,2,.05,1),PR('c','سرعت موج','Wave speed',2,8,.2,4.5),
 PL('res','تراکم توری','Grid density',[['80','کم','Low'],['120','متوسط','Medium'],['160','زیاد','High']],'120',true),
 PT('run','در حال اجرا','Running',true),PB('go','ادغام الآن!','Merge now!','primary',true),PB('rst','چرخه‌ی تازه','New cycle','restart')],
-init(S,C){const T=C.T,res=+S.p.res;S.t=0;S.elapsed=0;S.ang=0;S.phase='inspiral';S.phT=0;S.cycles=0;S.wIdx=0;S.lastEmit=0;S.a=8;S.flash=0;S.chirp=null;
- const uni={uT:{value:0},uB1:{value:new T.Vector2(4,0)},uB2:{value:new T.Vector2(-4,0)},uM1:{value:1.5},uM2:{value:1.5},uAmp:{value:S.p.amp},uC:{value:S.p.c},uN:{value:res/2},uCol1:{value:new T.Color('#123a8f')},uCol2:{value:new T.Color(SUBJ.phys.c)},uW:{value:Array.from({length:10},()=>new T.Vector4(-99,0,0,0))}};
+init(S,C){const T=C.T,res=+S.p.res;S.t=0;S.elapsed=0;S.ang=0;S.phase='inspiral';S.phT=0;S.cycles=0;S.a=8;S.acc=0;S.head=0;S.amp=0;S.fgw=this.tools.fgw(S.p.M,8);S.flash=0;S.chirp=null;
+ const uni={uT:{value:0},uB1:{value:new T.Vector2(4,0)},uB2:{value:new T.Vector2(-4,0)},uM1:{value:1.5},uM2:{value:1.5},uAmp:{value:S.p.amp},uC:{value:S.p.c},uHead:{value:0},uH:{value:null},uN:{value:res/2},uCol1:{value:new T.Color('#123a8f')},uCol2:{value:new T.Color(SUBJ.phys.c)}};
+ /* source history: one sample per 1/60 s of (cos 2φ, sin 2φ, strain amplitude); 1024 samples cover the slowest wave across the whole grid */
+ S.hist=new Float32Array(1024*4);S.tex=new T.DataTexture(S.hist,1024,1,T.RGBAFormat,T.FloatType);S.tex.needsUpdate=true;uni.uH.value=S.tex;
  S.uni=uni;
  const mat=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,depthWrite:false,
- vertexShader:`uniform float uT;uniform vec2 uB1,uB2;uniform float uM1,uM2,uAmp,uC;uniform vec4 uW[10];varying float vH;varying vec2 vUv;
+ vertexShader:`uniform vec2 uB1,uB2;uniform float uM1,uM2,uAmp,uC,uHead;uniform sampler2D uH;varying float vH;varying vec2 vUv;
  float well(vec2 p,vec2 b,float m){float d=length(p-b);return -m/(1.0+d*d*0.55);}
+ vec4 past(float n){return texelFetch(uH,ivec2(int(mod(uHead-n+2048.0,1024.0)),0),0);}
  void main(){vUv=uv;vec3 pos=position;vec2 p=pos.xy;float h=well(p,uB1,uM1)+well(p,uB2,uM2);float r=length(p);
- for(int i=0;i<10;i++){float te=uW[i].x;if(te<-50.0)continue;float rr=uC*(uT-te);float q=(r-rr)/1.6;float band=exp(-q*q);h+=uW[i].y*uAmp*band*sin(2.2*(r-rr))*exp(-0.10*rr);}
+ float age=min(r/uC*60.0,1022.0);vec4 s=mix(past(floor(age)),past(floor(age)+1.0),fract(age));float th=atan(p.y,p.x);
+ /* quadrupole wave: h ∝ A(t−r/c)·cos 2(θ−φ(t−r/c)) / r */
+ h+=uAmp*14.0*s.z*(s.x*cos(2.0*th)+s.y*sin(2.0*th))/max(r,1.0)*smoothstep(1.5,4.0,r);
  pos.z+=h;vH=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);}`,
  fragmentShader:`uniform vec3 uCol1,uCol2;uniform float uN;varying float vH;varying vec2 vUv;
  void main(){vec2 g=abs(fract(vUv*uN-0.5)-0.5)/fwidth(vUv*uN);float line=1.0-min(min(g.x,g.y),1.0);float glow=pow(line,1.5);
@@ -381,34 +390,37 @@ init(S,C){const T=C.T,res=+S.p.res;S.t=0;S.elapsed=0;S.ang=0;S.phase='inspiral';
   const spr=new T.Sprite(new T.SpriteMaterial({map:C.api.tex.glow,color:col,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));spr.scale.setScalar(3.4);
   const li=new T.PointLight(col,40,26,2);grp.add(core,ring,spr,li);C.g.add(grp);return grp};
  S.bh1=mkBH(SUBJ.phys.c);S.bh2=mkBH('#ffc247');},
-emit(S,amp){S.uni.uW.value[S.wIdx].set(S.t,amp,0,0);S.wIdx=(S.wIdx+1)%10;},
 chirpOn(S){if(!AU.ctx||S.chirp)return;const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=60;g.gain.value=0;g.gain.linearRampToValueAtTime(.05,c.currentTime+.4);o.connect(g);g.connect(AU.master);o.start();S.chirp={o,g};},
 chirpOff(S){if(!S.chirp)return;const c=AU.ctx,{o,g}=S.chirp;g.gain.linearRampToValueAtTime(0,c.currentTime+.1);setTimeout(()=>{try{o.stop()}catch(e){}},200);S.chirp=null;},
-update(S,dt,t,C){const p=S.p;if(!p.run){return}S.t+=dt;S.uni.uT.value=S.t;S.uni.uAmp.value=p.amp;S.uni.uC.value=p.c;
- const M=p.M,mScale=M/3000;
- if(S.phase==='inspiral'){S.elapsed+=dt;const tau=clamp(S.elapsed/p.dur,0,1);S.a=1.1+6.9*Math.pow(1-tau,2.2);
-  const w=Math.sqrt(M/Math.pow(S.a,3));S.ang+=w*dt;S.fgw=w/Math.PI*12;
+update(S,dt,t,C){const p=S.p;if(!p.run){return}S.uni.uAmp.value=p.amp;S.uni.uC.value=p.c;
+ S.acc+=Math.min(dt,.25);while(S.acc>=1/60){S.acc-=1/60;this.tick(S,1/60,C);}
+ S.tex.needsUpdate=true;S.uni.uHead.value=S.head;},
+tick(S,h,C){const p=S.p,M=p.M,mScale=M/3000;S.t+=h;
+ if(S.phase==='inspiral'){S.elapsed+=h;const tau=clamp(S.elapsed/p.dur,0,1);S.a=this.tools.sep(tau);
+  const w=Math.sqrt(M/Math.pow(S.a,3));S.ang+=w*h;S.fgw=this.tools.fgw(M,S.a);
+  S.amp=Math.pow(M/4500,2)/S.a; // strain ∝ μM/(a·r), equal masses
   const c1=Math.cos(S.ang)*S.a/2,s1=Math.sin(S.ang)*S.a/2;
   S.uni.uB1.value.set(c1,s1);S.uni.uB2.value.set(-c1,-s1);S.uni.uM1.value=1.5*mScale;S.uni.uM2.value=1.5*mScale;
   S.bh1.position.set(c1,-1,-s1);S.bh2.position.set(-c1,-1,s1);S.bh1.visible=S.bh2.visible=true;
   const sc=.35+mScale*.25;S.bh1.scale.setScalar(sc);S.bh2.scale.setScalar(sc);
-  if(S.t-S.lastEmit>.5){S.lastEmit=S.t;this.emit(S,.5+(8-S.a)/6);}
   if(AU.ctx&&!AU.muted)this.chirpOn(S);
-  if(S.chirp)S.chirp.o.frequency.value=55+260*Math.pow(1-(S.a-1.1)/6.9,2);
+  /* audible pitch and loudness follow the model: pitch = 5·f_gw, gain ∝ 1/a */
+  if(S.chirp){S.chirp.o.frequency.value=5*S.fgw;S.chirp.g.gain.setTargetAtTime(.02+.08*1.1/S.a,AU.ctx.currentTime,.05);}
   if(tau>=1){S.phase='merger';S.phT=0;this.chirpOff(S);AU.boom(70,2,.7);C.api.chord([0,4,7],{fa:'ادغام!',en:'Merger!'},{vol:.45});
-   C.api.burst(new C.T.Vector3(0,-1,0),'#ffffff',110);C.api.burst(new C.T.Vector3(0,-1,0),'#ffc247',70);C.api.pulse(2.2);this.emit(S,2.6);S.flash=1;}}
- else if(S.phase==='merger'){S.phT+=dt;S.flash*=Math.pow(.05,dt);S.uni.uM1.value=3*mScale*(1+S.flash);S.uni.uB1.value.set(0,0);S.uni.uB2.value.set(999,999);
-  S.bh2.visible=false;S.bh1.position.set(0,-1,0);S.bh1.scale.setScalar(.6+mScale*.3+S.flash*.6);
-  if(S.phT>.6){S.phase='ringdown';S.phT=0;this.emit(S,1.8);
-   if(AU.ctx&&!AU.muted){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(230,c.currentTime);o.frequency.exponentialRampToValueAtTime(150,c.currentTime+2.2);g.gain.setValueAtTime(.3,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+2.4);o.connect(g);g.connect(AU.master);o.start();o.stop(c.currentTime+2.5);}}}
- else{S.phT+=dt;if(S.t-S.lastEmit>.7){S.lastEmit=S.t;this.emit(S,Math.max(.2,1.2-S.phT*.3));}
-  S.bh1.rotation.y+=dt*2;
-  if(S.phT>3.6){S.phase='inspiral';S.elapsed=0;S.cycles++;S.a=8;C.api.note(2,{fa:'چرخه‌ی تازه',en:'New cycle'},{vol:.22});}}},
-onParam(S,k,v,C){if(k==='run'&&!v)this.chirpOff(S)},
-pick(S,h,C){this.emit(S,1.4);C.api.note(5,{fa:'موج دستی',en:'Manual ripple'});C.api.burst(h.point,SUBJ.phys.c,24);},
+   C.api.burst(new C.T.Vector3(0,-1,0),'#ffffff',110);C.api.burst(new C.T.Vector3(0,-1,0),'#ffc247',70);C.api.pulse(2.2);S.flash=1;
+   if(AU.ctx&&!AU.muted){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=5*S.fgw;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+1.2);o.connect(g);g.connect(AU.master);o.start();o.stop(c.currentTime+1.3);}}}
+ else{S.phT+=h;S.ang+=Math.sqrt(M/Math.pow(1.1,3))*h;S.amp*=Math.exp(-h/.4); // ringdown: damped oscillation at the last frequency
+  if(S.phase==='merger'){S.flash*=Math.pow(.05,h);S.uni.uM1.value=3*mScale*(1+S.flash);S.uni.uB1.value.set(0,0);S.uni.uB2.value.set(999,999);
+   S.bh2.visible=false;S.bh1.position.set(0,-1,0);S.bh1.scale.setScalar(.6+mScale*.3+S.flash*.6);
+   if(S.phT>.6){S.phase='ringdown';S.phT=0;}}
+  else{S.bh1.rotation.y+=h*2;
+   if(S.phT>3.6){S.phase='inspiral';S.elapsed=0;S.cycles++;S.a=8;C.api.note(2,{fa:'چرخه‌ی تازه',en:'New cycle'},{vol:.22});}}}
+ S.head=(S.head+1)%1024;S.hist.set([Math.cos(2*S.ang),Math.sin(2*S.ang),S.amp,0],S.head*4);},
+onParam(S,k,v,C){if(k==='run'&&!v)this.chirpOff(S);S.uni.uAmp.value=S.p.amp;S.uni.uC.value=S.p.c},
+pick(S,h,C){C.api.note(5,{fa:'نقطه‌ای روی تور',en:'A point on the grid'});C.api.burst(h.point,SUBJ.phys.c,24);},
 primary(S,C){if(S.phase==='inspiral')S.elapsed=S.p.dur;},
 act(S,a,C){if(a==='restart'){S.phase='inspiral';S.elapsed=0;S.a=8;S.cycles++;this.chirpOff(S);C.api.note(2,{fa:'چرخه‌ی تازه',en:'New cycle'});}},
-dispose(S){this.chirpOff(S)},
+dispose(S){this.chirpOff(S);S.tex.dispose()},
 read(S){const ph={inspiral:{fa:'الهام (چیرپ)',en:'Inspiral (chirp)'},merger:{fa:'ادغام',en:'Merger'},ringdown:{fa:'فرونشست',en:'Ringdown'}}[S.phase];
  return[[{fa:'فاز',en:'Phase'},L(ph)],[{fa:'جدایی مداری',en:'Separation'},fmt(S.a,2)],[{fa:'بسامد موج',en:'f_gw'},fmt(S.fgw||0,0)+' a.u.'],[{fa:'چرخه‌ها',en:'Cycles'},S.cycles]]},
 energy(S){return S.phase==='inspiral'?clamp(1-(S.a-1.1)/6.9,.1,1):.9}});
