@@ -24,6 +24,18 @@ console.log('ok   rotation matrix: orthogonal, det +1, angle from trace, quatern
 for(const[f,B,X,Z]of[[500,.3,-1,2.5],[1200,.06,1.2,17]]){const r=A.stereoOf(f,B,X,Z);near('triangulated depth',r.Zr,Z,1e-12);near('triangulated X',r.uL*r.Zr/f-B/2,X,1e-12)}
 {const f=800,B=.12,Z=4,d=f*B/Z,Zp=f*B/(d+1),lin=Z*Z/(f*B);near('1 px error: exact vs linear (near)',Math.abs(Zp-Z),lin,.05);
  yes('halving disparity doubles depth',Math.abs(f*B/(d/2)-2*Z)<1e-12);near('dZ/dd = fB/d^2',(f*B/(d+1e-6)-f*B/(d-1e-6))/-2e-6,f*B/d/d,1e-6)}
+/* epipolar geometry */
+{for(const[B,toe,tz]of[[1,15,0],[2,-30,1.5],[.3,0,-1],[0,10,1]]){const c=A.epCams(B,toe,tz),n=Math.hypot(...c.F),X=A.epPoints(30,3,false);
+  yes('x2 F x1 = 0 for every projected point '+[B,toe,tz],X.every(p=>A.lineDist(A.epLine(c.F,A.proj1(p)),A.proj2(c,p))<1e-8));
+  near('F has rank 2',A.det3(c.F)/n**3,0,0,1e-12);
+  yes('F e1 = 0 and F^T e2 = 0',Math.hypot(...A.mulV(c.F,c.e1))<1e-9*n*Math.hypot(...c.e1)&&Math.hypot(...A.mulV(A.trp(c.F),c.e2))<1e-9*n*Math.hypot(...c.e2))}
+ const c=A.epCams(1,0,0),p=[100,77],l=A.epLine(c.F,p);near('rectified pair: line is horizontal',l[0],0,0,1e-15);near('rectified pair: same row',-l[2]/l[1],77,1e-12);
+ yes('no translation gives F = 0',!A.epCams(0,20,0).ok&&A.epCams(0,20,0).F.every(v=>Math.abs(v)<1e-15));
+ for(const norm of[true,false]){const e=A.epTrial(1,15,0,0,false,norm);yes('eight-point is exact without noise, normalise='+norm+' ('+e.toExponential(1)+' px)',e<1e-4)}
+ for(const s of[.25,.5,1,2,3]){const a=A.epTrial(1,15,0,s,false,true),b=A.epTrial(1,15,0,s,false,false);console.log('info eight-point error (px) at noise',s,'normalised',a.toFixed(3),'raw',b.toFixed(3));yes('normalisation helps at noise '+s,a<b)}
+ yes('coplanar points do not determine F',A.epTrial(1,15,0,.5,true,true)>5*A.epTrial(1,15,0,.5,false,true));
+ console.log('info planar error',A.epTrial(1,15,0,0,true,true),A.epTrial(1,15,0,.5,true,true));
+ yes('clipped line ends lie on the line and in the image',A.epClip([1,-1,0]).every(q=>Math.abs(q[0]-q[1])<1e-9&&q[0]>=0&&q[0]<=640&&q[1]<=480))}
 /* 3 · Jacobi and Horn */
 {const M=[[4,1,0,0],[1,3,1,0],[0,1,2,1],[0,0,1,1]],e=A.jacobi(M,4);let ok=true;for(let i=0;i<4;i++){const v=e.vec(i),Mv=M.map(r=>r.reduce((s,x,k)=>s+x*v[k],0));ok=ok&&Mv.every((x,k)=>Math.abs(x-e.val[i]*v[k])<1e-10)}yes('Jacobi eigenpairs satisfy Av = lambda v',ok);near('trace preserved',e.val.reduce((s,x)=>s+x,0),10,1e-12)}
 {const Rg=A.rod([1,2,3],1.1),t=[.4,-2,.7],P=A.bodyPts(60),Q=P.map(p=>A.add3(A.mulV(Rg,p),t)),h=A.horn(P,Q);

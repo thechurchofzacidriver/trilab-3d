@@ -13,6 +13,10 @@ const rig=(S,d)=>d.tools.rigCalc(S.p.ax,S.p.th,[S.p.tx,S.p.ty,S.p.tz]);
 const rz=(x,th,tx,tz)=>x.p.ax==='z'&&x.p.th===th&&x.p.tx===tx&&x.p.ty===0&&x.p.tz===tz;
 const st=(S,d)=>{const{f,B,X,Z,dn}=S.p,r=d.tools.stereoOf(f,B,X,Z),d2=r.d+dn,Z2=d2>.05?f*B/d2:null;return{d:r.d,Z2,err:Z2===null?null:Z2-Z,lin:-Z*Z*dn/(f*B)}};
 const sx=(x,B,Z)=>x.p.f===800&&near(x.p.B,B,.001)&&x.p.Z===Z&&x.p.dn===1;
+const ep=(S,d)=>d.tools.epSel(S);
+const slope=(S,d)=>{const s=ep(S,d);return s.c.ok?R2((Math.atan(-s.l2[0]/s.l2[1])*180/Math.PI),2)+0:'—'};
+const epE=(S,d,n)=>ep(S,d).c.ok?R2(d.tools.epTrial(S.p.B,S.p.toe,S.p.tz,S.p.sig,S.p.pl,n),3):'—';
+const ex=(x,toe,dv,pl)=>near(x.p.B,1,.001)&&x.p.toe===toe&&x.p.tz===0&&x.p.dv===dv&&x.p.sig===.5&&x.p.i===1&&!!x.p.pl===pl;
 const icpEnd=(S,d)=>{const t=d.tools,pr=t.icpProblem(S.p.ang,S.p.noise),r=t.icpRun(pr.src,pr.tgt,80),M=r.R,G0=pr.rg;let tr=0;for(let i=0;i<9;i++)tr+=M[i]*G0[i];
  return{rmse:r.hist[r.hist.length-1],err:Math.acos(Math.max(-1,Math.min(1,(tr-1)/2)))*180/Math.PI}};
 const ch=(S,d)=>d.tools.chFor(S.p.s,S.p.D,S.p.tau);
@@ -70,6 +74,34 @@ stereo:{ghost:0,
    [T2('کم کردن f','Lowering f'),T2('f در مخرج است؛ کم کردنش خطا را زیاد می‌کند.','f is in the denominator; lowering it raises the error.')],
    [T2('زیاد کردن f یا B','Raising f or B'),T2('درست: ΔZ ≈ Z²δ/(fB).','Right: ΔZ ≈ Z²δ/(fB).')],
    [T2('دورتر بردن جسم','Moving the object away'),T2('خطا تقریباً با Z² زیاد می‌شود.','The error grows roughly as Z².')]],true)]},
+epipolar:{ghost:0,
+ cols:[col('چرخش°','toe-in°',S=>S.p.toe),col('فاصله از خط px','offset px',S=>S.p.dv),col('صفحه','plane',S=>S.p.pl?T2('بله','yes'):T2('خیر','no')),col('فاصله‌ی x₂ تا l₂ px','x₂ to l₂ px',(S,d)=>{const v=ep(S,d).dist;return v===null?'—':R2(v,2)}),
+  col('شیب l₂°','slope of l₂°',slope),col('خطای F نرمال px','F error, normalised px',(S,d)=>epE(S,d,true)),col('خطای F خام px','F error, raw px',(S,d)=>epE(S,d,false))],
+ steps:[
+  [T2('حالت آغازین (B=1، چرخش 15°، σ=0.5، نقطه‌ی 1) را ثبت کنید.','Record the starting state (B=1, toe-in 15°, σ=0.5, point 1).'),r=>r.some(x=>ex(x,15,0,false))],
+  [T2('فقط «فاصله از خط» را 10 کنید و ثبت کنید.','Change only “Offset from the line” to 10 and record.'),r=>r.some(x=>ex(x,15,10,false)),
+   PRE(T2('نشانه را 10 پیکسل عمود بر خط می‌بریم. x̃₂ᵀF x̃₁ چه می‌شود؟','The mark is moved 10 px at right angles to the line. What happens to x̃₂ᵀF x̃₁?'),[T2('صفر می‌ماند','Stays zero'),T2('دیگر صفر نیست','Is no longer zero')],1,
+    T2('حاصل‌ضرب برابر است با فاصله از خط ضرب در طول (a, b)؛ فقط برای نقطه‌ی روی خط صفر می‌شود.','The product equals the distance to the line times the length of (a, b); it is zero only for a point on the line.'))],
+  [T2('فاصله از خط را 0 و چرخش را 0 کنید و ثبت کنید.','Set the offset to 0 and toe-in to 0, then record.'),r=>r.some(x=>ex(x,0,0,false)),
+   PRE(T2('دو دوربین موازی می‌شوند و فقط جابه‌جایی جانبی دارند. خط l₂ چه شکلی می‌شود؟','The cameras become parallel, displaced only sideways. What does l₂ look like?'),[T2('افقی','Horizontal'),T2('عمودی','Vertical'),T2('مورب، رو به مرکز','Slanted toward the centre')],0,
+    T2('اپیپول‌ها به بی‌نهایت می‌روند و خط‌ها افقی می‌شوند؛ این همان حالت استریوی آزمایش پیشین است.','The epipoles move to infinity and the lines become horizontal: the stereo case of the previous experiment.'))],
+  [T2('«همه‌ی نقطه‌ها روی یک صفحه» را روشن کنید و ثبت کنید.','Turn “All points on one plane” on and record.'),r=>r.some(x=>ex(x,0,0,true)),
+   PRE(T2('24 تطابق همه روی یک صفحه‌اند. خطای F برآوردی چه می‌شود؟','All 24 matches lie on one plane. What happens to the error of the estimated F?'),[T2('کمتر می‌شود؛ صحنه ساده‌تر است','Falls; the scene is simpler'),T2('بسیار بیشتر می‌شود','Grows a lot'),T2('تغییر نمی‌کند','No change')],1,
+    T2('نقطه‌های هم‌صفحه با بی‌شمار F سازگارند (خانواده‌ای دوپارامتری)، پس نویز تعیین می‌کند کدام برگزیده شود.','Coplanar points fit a whole two-parameter family of F, so the noise decides which one is picked.'))],
+  [T2('دو ردیف چرخش 0° (با صفحه و بی‌صفحه) را A و B کنید.','Mark the two 0° rows (with and without the plane) A and B.'),(r,s)=>two(r,s,x=>x.p.toe===0&&x.p.dv===0)&&ords(r,s,x=>x.p.pl?1:0)==='0,1']],
+ quiz:[
+  Q(T2('F از نقطه‌ی x₁ چه می‌دهد؟','What does F give for a point x₁?'),1,[
+   [T2('خود نقطه‌ی متناظر','The matching point itself'),T2('بدون عمق، جای نقطه روی خط معلوم نیست.','Without depth the place on the line is unknown.')],
+   [T2('خطی در تصویر دوم','A line in the second image'),T2('درست: l₂ = F x̃₁.','Right: l₂ = F x̃₁.')],
+   [T2('عمق نقطه','The depth of the point'),T2('برای عمق باید هر دو تطابق و دوربین‌ها معلوم باشند.','Depth needs both matches and the cameras.')]]),
+  Q(T2('چرا رتبه‌ی F برابر 2 است؟','Why does F have rank 2?'),0,[
+   [T2('چون [t]ₓ رتبه‌ی 2 دارد','Because [t]ₓ has rank 2'),T2('درست: همه‌ی خط‌ها از اپیپول می‌گذرند.','Right: all the lines pass through the epipole.')],
+   [T2('چون تصویر دوبعدی است','Because images are 2D'),T2('F ماتریس 3×3 در مختصات همگن است.','F is 3×3 in homogeneous coordinates.')],
+   [T2('چون دو دوربین داریم','Because there are two cameras'),T2('رتبه به شمار دوربین ربط مستقیم ندارد.','Rank is not a count of cameras.')]]),
+  Q(T2('دوربین فقط می‌چرخد و جابه‌جا نمی‌شود. برای تطابق‌ها چه مدلی درست است؟','A camera only rotates, without moving. Which model fits the matches?'),2,[
+   [T2('ماتریس بنیادی','The fundamental matrix'),T2('t = 0 است و F صفر می‌شود.','t = 0, so F vanishes.')],
+   [T2('فقط عمق استریو','Stereo depth'),T2('بدون فاصله‌ی دوربین عمقی به‌دست نمی‌آید.','No baseline means no depth.')],
+   [T2('هوموگرافی','A homography'),T2('درست.','Right.')]],true)]},
 icp:{ghost:0,
  cols:[col('زاویه‌ی شروع°','start angle°',S=>S.p.ang),col('نویز','noise',S=>S.p.noise),col('تکرار','iteration',S=>S.hist.length-1),col('RMSE فعلی','RMSE now',S=>R2(S.hist[S.hist.length-1],4)),
   col('RMSE نهایی','final RMSE',(S,d)=>R2(icpEnd(S,d).rmse,4)),col('خطای دوران نهایی°','final rotation error°',(S,d)=>R2(icpEnd(S,d).err,1))],

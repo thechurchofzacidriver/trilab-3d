@@ -55,6 +55,40 @@ const lcg=s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
 const ICPAX=[1,2,3],ICPT=[.9,-.5,.6],ICPN=70;
 const icpProblem=(angDeg,noise)=>{const rg=rod(ICPAX,angDeg*D2R),tgt=bodyPts(ICPN),r=lcg(11),Rt=trp(rg);
  const src=tgt.map(q=>{const p=mulV(Rt,sub3(q,ICPT));return[p[0]+noise*(2*r()-1),p[1]+noise*(2*r()-1),p[2]+noise*(2*r()-1)]});return{rg,tgt,src}};
+/* ---- epipolar geometry. Camera frames: x right, y down, z forward; X2 = R X1 + t. Pixels have their origin at the top-left corner. ---- */
+const EPW=640,EPH=480,EPF=500,EPN=24;
+const EPK=[EPF,0,EPW/2,0,EPF,EPH/2,0,0,1],EPKi=[1/EPF,0,-EPW/2/EPF,0,1/EPF,-EPH/2/EPF,0,0,1];
+const skew=t=>[0,-t[2],t[1],t[2],0,-t[0],-t[1],t[0],0];
+const hdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/* camera 2 has its centre at C (in camera-1 coordinates) and is turned by toe degrees towards camera 1 */
+const epCams=(B,toeDeg,tz)=>{const C=[B,0,tz],R=rod([0,1,0],toeDeg*D2R),t=mulV(R,C).map(v=>-v),E=mulM(skew(t),R),F=mulM(trp(EPKi),mulM(E,EPKi));
+ return{C,R,t,E,F,ok:len3(C)>1e-9,e1:mulV(EPK,C),e2:mulV(EPK,t)}};
+const proj1=X=>[EPF*X[0]/X[2]+EPW/2,EPF*X[1]/X[2]+EPH/2];
+const proj2=(c,X)=>proj1(add3(mulV(c.R,X),c.t));
+const epLine=(F,p)=>mulV(F,[p[0],p[1],1]);
+const lineDist=(l,p)=>Math.abs(l[0]*p[0]+l[1]*p[1]+l[2])/Math.hypot(l[0],l[1]);
+const gauss2=(r)=>{const a=Math.sqrt(-2*Math.log(1-r())),b=2*Math.PI*r();return[a*Math.cos(b),a*Math.sin(b)]};
+const epPoints=(n,seed,planar)=>{const r=lcg(seed);return Array.from({length:n},()=>{const x=3*r()-1.5,y=2*r()-1,z=3.5+3*r();return[x,y,planar?5+.4*x+.2*y:z]})};
+/* Hartley normalisation: centroid to the origin, mean distance sqrt(2) */
+const normT=P=>{const n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cy=P.reduce((s,p)=>s+p[1],0)/n,k=Math.SQRT2/(P.reduce((s,p)=>s+Math.hypot(p[0]-cx,p[1]-cy),0)/n);return[k,0,-k*cx,0,k,-k*cy,0,0,1]};
+const smallest=(M,n)=>{const e=jacobi(M,n);let k=0;for(let i=1;i<n;i++)if(e.val[i]<e.val[k])k=i;return e.vec(k)};
+/* linear eight-point estimate of F (x2' F x1 = 0) from n >= 8 matches, with rank 2 enforced */
+const eight=(P1,P2,normalise)=>{const T1=normalise?normT(P1):I3,T2_=normalise?normT(P2):I3,M=Array.from({length:9},()=>new Array(9).fill(0));
+ P1.forEach((p,i)=>{const a=mulV(T1,[p[0],p[1],1]),b=mulV(T2_,[P2[i][0],P2[i][1],1]),row=[b[0]*a[0],b[0]*a[1],b[0],b[1]*a[0],b[1]*a[1],b[1],a[0],a[1],1];
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++)M[r][c]+=row[r]*row[c]});
+ let F=smallest(M,9);const G=mulM(trp(F),F),v=smallest([G.slice(0,3),G.slice(3,6),G.slice(6,9)],3),Fv=mulV(F,v);
+ F=F.map((x,k)=>x-Fv[(k/3)|0]*v[k%3]);F=mulM(trp(T2_),mulM(F,T1));const s=Math.hypot(...F);return F.map(x=>x/s)};
+/* mean distance (px, both images) of noise-free matches from the lines of an estimated F */
+const epError=(F,P1,P2)=>mean(P1.map((p,i)=>(lineDist(epLine(F,p),P2[i])+lineDist(epLine(trp(F),P2[i]),p))/2));
+const EPTEST=epPoints(40,97,false),epMemo=new Map();
+/* noisy matches -> estimate -> error on separate, noise-free, non-coplanar test points; median over 15 noise draws */
+const epTrial=(B,toe,tz,sig,planar,normalise)=>{const key=[B,toe,tz,sig,+planar,+normalise].join();if(epMemo.has(key))return epMemo.get(key);
+ const c=epCams(B,toe,tz),X=epPoints(EPN,5,planar),q1=EPTEST.map(proj1),q2=EPTEST.map(p=>proj2(c,p)),errs=[];
+ for(let k=0;k<15;k++){const r=lcg(1000+k),nz=p=>{const g=gauss2(r);return[p[0]+sig*g[0],p[1]+sig*g[1]]},P1=X.map(p=>nz(proj1(p))),P2=X.map(p=>nz(proj2(c,p)));errs.push(epError(eight(P1,P2,normalise),q1,q2))}
+ const out=errs.sort((a,b)=>a-b)[7];if(epMemo.size>400)epMemo.clear();epMemo.set(key,out);return out};
+/* part of the line a u + b v + c = 0 inside the image, as two end points (or null) */
+const epClip=l=>{const[a,b,c]=l,P=[];const add=(u,v)=>{if(u>-1e-6&&u<EPW+1e-6&&v>-1e-6&&v<EPH+1e-6&&!P.some(p=>Math.hypot(p[0]-u,p[1]-v)<1e-6))P.push([u,v])};
+ if(Math.abs(b)>1e-12){add(0,-c/b);add(EPW,-(a*EPW+c)/b)}if(Math.abs(a)>1e-12){add(-c/a,0);add(-(b*EPH+c)/a,EPH)}return P.length>=2?[P[0],P[1]]:null};
 /* ---- Chamfer distance and F-score ---- */
 const fib=(n,rad)=>Array.from({length:n},(_,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),ph=i*2.399963229728653;return[rad*r*Math.cos(ph),rad*y,rad*r*Math.sin(ph)]});
 const chamfer=(X,Y)=>{const a=nnd2(X,Y),b=nnd2(Y,X);return{cd:mean(a)+mean(b),cd1:mean(a.map(Math.sqrt))+mean(b.map(Math.sqrt)),a,b}};
@@ -74,7 +108,8 @@ const shellOf=n=>{if(shellMemo[n])return shellMemo[n];const out=[],h=2/n;for(let
 const octNodes=sh=>{let total=0;for(let l=0,m=sh.n;m>=1;l++,m>>=1){const set=new Set();for(let a=0;a<sh.xyz.length;a+=3)set.add(((sh.xyz[a]>>l)*65536+(sh.xyz[a+1]>>l))*65536+(sh.xyz[a+2]>>l));total+=set.size}return total};
 const memOf=(n,b)=>{const sh=shellOf(n);return{n,occ:sh.cnt,dense:n*n*n*b,sparse:sh.cnt*(4+b),pc:sh.cnt*12,oct:octNodes(sh),frac:sh.cnt/(n*n*n)}};
 const MiB=v=>v<1048576?fmt(v/1024,1)+' KiB':fmt(v/1048576,2)+' MiB';
-globalThis.ai3d&&Object.assign(globalThis.ai3d,{mulM,mulV,trp,det3,rod,rotAng,orthoErr,qAx,qMul,qR,rigCalc,stereoOf,jacobi,horn,icpStep,icpRun,icpProblem,bodyPts,fib,chamfer,fscore,chScene,pnFeat,hid,rotY,relDiff,PNN,shellOf,octNodes,memOf,nnd2,rmse,lcg,add3,sub3,len3,I3,AXES,P0});
+globalThis.ai3d&&Object.assign(globalThis.ai3d,{mulM,mulV,trp,det3,rod,rotAng,orthoErr,qAx,qMul,qR,rigCalc,stereoOf,jacobi,horn,icpStep,icpRun,icpProblem,bodyPts,fib,chamfer,fscore,chScene,pnFeat,hid,rotY,relDiff,PNN,shellOf,octNodes,memOf,nnd2,rmse,lcg,add3,sub3,len3,I3,AXES,P0,
+ EPK,EPN,epCams,proj1,proj2,epLine,lineDist,epPoints,eight,epError,epTrial,epClip,hdot});
 
 const cloudMk=(C,n,col,size)=>{const T=C.T,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.Points(g,new T.PointsMaterial({color:col,size,sizeAttenuation:true}));m.frustumCulled=false;m.raycast=()=>{};C.g.add(m);
  return{m,set(i,x,y,z){const a=g.attributes.position.array;a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z},flush(k=n){g.setDrawRange(0,k);g.attributes.position.needsUpdate=true}}};
@@ -122,6 +157,44 @@ chart(S){const{f,B,dn}=S.p,ex=Z=>{const d=f*B/Z+dn;return d>.05?Math.min(60,Math
 read(S){const{f,B,Z,dn}=S.p,r=S.r,d2=r.d+dn,Z2=d2>.05?f*B/d2:Infinity,half=640,fov=Math.abs(r.uL)<=half&&Math.abs(r.uR)<=half;
  return[['u_L , u_R (px)',fmt(r.uL,1)+' , '+fmt(r.uR,1)],[tag('اختلاف‌منظر d (px)','Disparity d (px)'),fmt(r.d,2)],[tag('Z از fB/d (m)','Z from fB/d (m)'),fmt(r.Zr,3)],[tag('با خطا: d+δ (px)','With error: d+δ (px)'),fmt(d2,2)],[tag('عمق با خطا (m)','Depth with error (m)'),isFinite(Z2)?fmt(Z2,3):'∞'],[tag('خطای دقیق ΔZ (m)','Exact error ΔZ (m)'),isFinite(Z2)?fmt(Z2-Z,3):'—'],[tag('تقریب Z²δ/(fB) (m)','Linear Z²δ/(fB) (m)'),fmt(-Z*Z*dn/(f*B),3)],[tag('داخل تصویر ۱۲۸۰ px؟','Inside a 1280 px image?'),fov?tag('بله','yes'):tag('خیر، بیرون کادر','no, outside the frame')]].map(([a,b])=>[a,typeof b==='object'&&b.fa?L(b):b])},
 energy:()=>.25,tools:{stereoOf}});
+
+/* ---------- epipolar geometry and the fundamental matrix ---------- */
+const epSel=S=>{const{B,toe,tz,i,dv,pl}=S.p,c=epCams(B,toe,tz),X=epPoints(EPN,5,pl)[i-1],x1=proj1(X),x2=proj2(c,X),l2=epLine(c.F,x1),l1=epLine(trp(c.F),x2),n=Math.hypot(l2[0],l2[1]);
+ const y2=c.ok&&n>0?[x2[0]+dv*l2[0]/n,x2[1]+dv*l2[1]/n]:[x2[0],x2[1]+dv];
+ return{c,X,x1,x2,y2,l1,l2,res:c.ok?hdot([y2[0],y2[1],1],l2)/Math.hypot(...c.F):0,dist:c.ok?lineDist(l2,y2):null}};
+EXPS.push({id:'epipolar',subj:'math',lvl:2,glow:.3,floorY:-2,cam:{p:[5,3,3],t:[.4,0,-2]},
+name:tag('هندسه‌ی اپیپولار و ماتریس بنیادی','Epipolar Geometry & Fundamental Matrix'),tag:tag('از یک نقطه در تصویر اول، یک خط در تصویر دوم','A point in one image, a line in the other'),
+desc:tag('دو دوربین (خاکستری) با دو صفحه‌ی تصویر. نقطه‌ی زرد X و دو مرکز دوربین یک صفحه‌ی اپیپولار می‌سازند؛ برش آن با هر تصویر، خط اپیپولار است (فیروزه‌ای و صورتی). تطابق x₁ در تصویر دوم جایی روی همان خط است. «فاصله از خط» نشانه‌ی دوم را از خط دور می‌کند. ابعاد صحنه به یک مقیاس‌اند.','Two cameras (grey) with their image planes. The yellow point X and the two camera centres span the epipolar plane; its cut with each image is the epipolar line (teal and pink). The match of x₁ lies somewhere on that line in the second image. “Offset from the line” pushes the second mark off it. The scene is drawn to one scale.'),
+formula:'x̃₂ᵀ F x̃₁ = 0 ,  F = K⁻ᵀ [t]ₓ R K⁻¹ ,  rank F = 2 ,  l₂ = F x̃₁',icon:'M3 6l7 3v9l-7-3zM21 6l-7 3v9l7-3zM6 12h12',
+params:[PR('B','فاصله‌ی جانبی دوربین دوم (m)','Sideways baseline (m)',0,2,.1,1),PR('toe','چرخش دوربین دوم به داخل (°)','Toe-in of camera 2 (°)',-30,30,5,15),PR('tz','جلو رفتن دوربین دوم (m)','Forward move of camera 2 (m)',-1.5,1.5,.1,0),PR('i','شماره‌ی نقطه','Point number',1,EPN,1,1),PR('dv','فاصله از خط (px)','Offset from the line (px)',-40,40,5,0),PR('sig','نویز تطابق‌ها σ (px)','Match noise σ (px)',0,3,.25,.5),PT('pl','همه‌ی نقطه‌ها روی یک صفحه','All points on one plane',false)],
+init(S,C){S.cm=[makeBall(C,'#8892c8',.1),makeBall(C,'#8892c8',.1)];S.fr=[makeLine(C,5,'#666e9c'),makeLine(C,5,'#666e9c')];S.cr=[0,1,2,3,4,5,6,7].map(()=>makeLine(C,2,'#444a70'));
+ S.base=makeLine(C,2,'#ffcc55');S.tri=makeLine(C,4,'#ffcc55');S.el=[makeLine(C,2,'#2dd4bf'),makeLine(C,2,'#ff5ecf')];S.X=makeBall(C,'#ffcc55',.1,1.4);S.m=[makeBall(C,'#2dd4bf',.035,1.2),makeBall(C,'#ff5ecf',.035,1.2)];
+ S.pc=cloudMk(C,EPN,'#8892c8',.07);S.i1=cloudMk(C,EPN,'#2dd4bf',.03);S.i2=cloudMk(C,EPN,'#ff5ecf',.03);this.place(S)},
+place(S){const{pl,dv}=S.p,s=epSel(S),c=s.c,Ro=trp(c.R),w=p=>[p[0],-p[1],2-p[2]-2],Cs=[[0,0,0],c.C];
+ /* image planes are drawn 1 m in front of each camera */
+ const onImg=(k,q)=>{const d=mulV(EPKi,[q[0],q[1],1]);return w(k?add3(c.C,mulV(Ro,d)):d)};
+ const line=(l,pts)=>{pts.forEach((p,j)=>l.set(j,...p));l.flush()};
+ for(let k=0;k<2;k++){const cor=[[0,0],[EPW,0],[EPW,EPH],[0,EPH]].map(q=>onImg(k,q)),o=w(Cs[k]);S.cm[k].position.set(...o);line(S.fr[k],[...cor,cor[0]]);cor.forEach((q,j)=>line(S.cr[k*4+j],[o,q]));
+  const seg=c.ok?epClip(k?s.l2:s.l1):null;S.el[k].l.visible=!!seg;if(seg)line(S.el[k],seg.map(q=>onImg(k,q)))}
+ const O=w([0,0,0]),C2=w(c.C),X=w(s.X);line(S.tri,[O,X,C2,O]);S.base.l.visible=c.ok;if(c.ok)line(S.base,[w(c.C.map(v=>-.6*v)),w(c.C.map(v=>1.6*v))]);
+ S.X.position.set(...X);S.m[0].position.set(...onImg(0,s.x1));S.m[1].position.set(...onImg(1,s.y2));
+ epPoints(EPN,5,pl).forEach((p,i)=>{S.pc.set(i,...w(p));S.i1.set(i,...onImg(0,proj1(p)));S.i2.set(i,...onImg(1,proj2(c,p)))});S.pc.flush();S.i1.flush();S.i2.flush()},
+onParam(S){this.place(S)},pick(){},
+chart(S){const{B,toe,tz,sig,pl}=S.p;if(!epCams(B,toe,tz).ok)return{x:'σ (px)',y:'log₁₀ px',lines:[]};
+ const xs=[.25,.5,.75,1,1.5,2,2.5,3],lg=v=>Math.log10(Math.max(v,1e-3)),ln=n=>xs.map(x=>[x,lg(epTrial(B,toe,tz,x,pl,n))]),y=lg(epTrial(B,toe,tz,sig,pl,true));
+ return{x:'σ (px)',y:'log₁₀ error (px)',lines:[{name:tag('هشت‌نقطه‌ای نرمال‌شده','Normalised eight-point'),color:'#2dd4bf',pts:ln(true)},{name:tag('بدون نرمال‌سازی','Without normalisation'),color:'#ff5ecf',pts:ln(false)},...(sig>0?[{color:'#ffffff',dots:true,pts:[[sig,y],[sig+.01,y]]}]:[])]}},
+read(S){const{B,toe,tz,sig,pl}=S.p,s=epSel(S),c=s.c,pt=q=>'('+fmt(q[0],1)+', '+fmt(q[1],1)+')';
+ const ep=e=>Math.abs(e[2])<1e-9?tag('در بی‌نهایت','at infinity'):pt([e[0]/e[2],e[1]/e[2]]);
+ const rows=[['x₁ (px)',pt(s.x1)],['x₂ (px)',pt(s.y2)]];
+ if(!c.ok)rows.push([tag('هندسه‌ی اپیپولار','Epipolar geometry'),tag('تعریف نمی‌شود: دو مرکز یکی‌اند (F = 0)','undefined: the two centres coincide (F = 0)')]);
+ else{const nf=Math.hypot(...c.F),n=Math.hypot(s.l2[0],s.l2[1]),l=s.l2.map(v=>v/n);
+  rows.push([tag('خط l₂: au + bv + c = 0','Line l₂: au + bv + c = 0'),l.map(v=>fmt(v,3)).join(' , ')],[tag('فاصله‌ی x₂ از خط (px)','Distance of x₂ from the line (px)'),fmt(s.dist,2)],['x̃₂ᵀ F x̃₁  (‖F‖ = 1)',Math.abs(s.res)<1e-9?'0':s.res.toExponential(2)],
+   [tag('اپیپول ۱ (px)','Epipole 1 (px)'),ep(c.e1)],[tag('اپیپول ۲ (px)','Epipole 2 (px)'),ep(c.e2)],['\u2066F/‖F‖\u2069',[0,3,6].map(k=>c.F.slice(k,k+3).map(v=>(v/nf).toExponential(1)).join(' ')).join(' ; ')],['det F',Math.abs(det3(c.F)/nf**3)<1e-12?'0':(det3(c.F)/nf**3).toExponential(1)]);
+  const a=epTrial(B,toe,tz,sig,pl,true),b=epTrial(B,toe,tz,sig,pl,false),q=v=>v<1e-3?'< 0.001':fmt(v,3);
+  rows.push([tag('خطای F برآوردی، نرمال (px)','Estimated F error, normalised (px)'),q(a)],[tag('خطای F برآوردی، خام (px)','Estimated F error, raw (px)'),q(b)]);
+  if(pl)rows.push([tag('هشدار','Warning'),tag('نقطه‌های هم‌صفحه F را یکتا تعیین نمی‌کنند','coplanar points do not determine F')])}
+ return rows.map(r=>r.map(b=>typeof b==='object'&&b.fa?L(b):b))},
+energy:()=>.2,tools:{epCams,epSel,epTrial}});
 
 /* ---------- 3 · ICP ---------- */
 EXPS.push({id:'icp',subj:'math',lvl:2,glow:.35,floorY:-3,cam:{p:[5,3.5,6.5],t:[0,0,0]},
@@ -196,6 +269,7 @@ energy:()=>.2,tools:{memOf,shellOf}});
 Object.assign(GUIDE,{
 rigid3d:G(1,'زاویه را ۹۰ و انتقال را (۲، ۰، ۰) بگذارید؛ T·R·p و R·T·p را با هم مقایسه کنید.','انتقال را موازی محور دوران بگذارید (مثلاً محور Z و t_z)؛ اختلاف چرا صفر می‌شود؟','Set the angle to 90 and the translation to (2, 0, 0); compare T·R·p and R·T·p.','Make the translation parallel to the rotation axis (axis Z, t_z); why does the gap vanish?'),
 stereo:G(1,'Z را از ۴ به ۱۶ ببرید؛ δ=۱ پیکسل چه خطایی می‌سازد؟','f یا B را دو برابر کنید؛ خطای عمق چند برابر می‌شود؟','Move Z from 4 to 16; what error does δ = 1 px make?','Double f or B; by what factor does the depth error change?'),
+epipolar:G(2,'«فاصله از خط» را تغییر دهید و x̃₂ᵀF x̃₁ را بخوانید.','چرخش را صفر و جلو رفتن را صفر کنید؛ خط‌ها چه شکلی می‌شوند؟ بعد همه‌ی نقطه‌ها را روی یک صفحه ببرید.','Change the offset from the line and read x̃₂ᵀF x̃₁.','Set toe-in and forward move to zero; what do the lines look like? Then put all points on one plane.'),
 icp:G(2,'زاویه‌ی شروع را ۴۰ نگه دارید و «یک تکرار» بزنید؛ RMSE چطور کم می‌شود؟','زاویه را ۵۵ و بعد ۶۰ بگذارید؛ ICP کجا گیر می‌کند و چرا؟','Keep 40° and press one iteration at a time; how does RMSE fall?','Try 55° and then 60°; where does ICP get stuck, and why?'),
 chamfer:G(2,'نقطه‌ی پرت را از ۰ تا ۶ ببرید؛ Chamfer و F-score را مقایسه کنید.','s را صفر کنید؛ آیا Chamfer با D²/(N+1) می‌خواند؟','Slide the outlier from 0 to 6; compare Chamfer and the F-score.','Set s = 0; does Chamfer match D²/(N+1)?'),
 pointnet:G(2,'ورودی را روی «جایگشت تصادفی» بگذارید؛ ویژگی چقدر عوض می‌شود؟','حالا ابر را ۳۰ درجه بچرخانید؛ چرا ویژگی عوض می‌شود؟','Choose a random permutation; how much does the feature change?','Now rotate the cloud 30°; why does the feature change?'),

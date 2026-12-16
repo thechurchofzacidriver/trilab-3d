@@ -1,4 +1,4 @@
-// The 6 guided labs of the 3D-modelling experiments (src/labs4.js): prediction locks Record, every step is completed through
+// The 7 guided labs of the 3D-modelling experiments (src/labs4.js): prediction locks Record, every step is completed through
 // the real controls, table values match independent closed forms, fa/en both complete.
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -30,6 +30,8 @@ const {chromium}=require('playwright'),path=require('path');
   const r=await rows();ok(r[0].v[3]==='(0, 1, 1)'&&r[0].v[4]==='(-2, 3, 1)','rigid points '+r[0].v[3]+r[0].v[4]);near(r[0].v[5],2*2*Math.sin(Math.PI/4),.001,'gap 90');near(r[1].v[5],4,.001,'gap 180');near(r[2].v[5],0,.001,'gap parallel')});
  await run('stereo',async({set,pred,rec,mark,rows,all})=>{await rec();await pred(1);await set('عمق',8);await rec();await pred(0);await set('فاصله‌ی دوربین',.24);await rec();await mark(1,2);await all();
   const r=await rows();[[.12,4],[.12,8],[.24,8]].forEach(([B,Z],i)=>{const d=800*B/Z;near(r[i].v[4],d,.01,'d '+i);near(r[i].v[6],800*B/(d+1)-Z,.001,'err '+i);near(r[i].v[7],-Z*Z/(800*B),.001,'linear '+i)})});
+ await run('epipolar',async({set,pred,rec,mark,rows,all})=>{await rec();await set('فاصله از خط',10);await pred(1);await rec();await set('فاصله از خط',0);await set('چرخش',0);await pred(0);await rec();await set('همه‌ی نقطه‌ها',1);await pred(1);await rec();await mark(2,3);await all();
+  const r=await rows();near(r[0].v[3],0,1e-9,'on the line');near(r[1].v[3],10,.01,'offset 10 px');near(r[2].v[4],0,1e-9,'horizontal line');ok(r[0].v[5]<r[0].v[6],'normalisation helps');ok(r[3].v[5]>5*r[2].v[5],'plane is degenerate '+r[3].v[5]+' '+r[2].v[5])});
  await run('icp',async({set,btn,pred,rec,mark,rows,all})=>{await set('اجرای خودکار',0);await rec();for(let k=0;k<3;k++)await btn(0);await rec();await set('زاویه',55);await rec();await pred(2);await set('زاویه',60);await rec();await mark(2,3);await all();
   const r=await rows();ok(r[0].v[2]===0&&r[1].v[2]===3,'iterations');ok(r[1].v[3]<r[0].v[3],'RMSE falls');near(r[2].v[5],0,.1,'55 deg converges');near(r[3].v[5],26.6,.1,'60 deg local minimum');ok(r[3].v[4]>.2,'final RMSE stuck')});
  await run('chamfer',async({set,pred,rec,mark,rows,all})=>{await set('جابه‌جایی',0);await rec();await pred(1);await set('فاصله‌ی نقطه',3);await rec();await pred(1);await set('فاصله‌ی نقطه',6);await rec();await mark(1,2);await all();
