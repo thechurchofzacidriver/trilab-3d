@@ -62,7 +62,7 @@ const plane=(C,col)=>{const T=C.T,g=new T.Group(),mats=[],M=(geo)=>{const mt=new
 /* ---------- 1 · standard atmosphere ---------- */
 const QS=[['T','دما T (K)','Temperature T (K)'],['p','log₁₀ فشار p (Pa)','log₁₀ pressure p (Pa)'],['rho','log₁₀ چگالی ρ (kg/m³)','log₁₀ density ρ (kg/m³)'],['a','تندی صوت a (m/s)','Speed of sound a (m/s)']];
 const qval=(at,q)=>q==='T'?at.T:q==='p'?Math.log10(at.p):q==='rho'?Math.log10(at.rho):at.a;
-EXPS.push({id:'isa',subj:'phys',lvl:0,glow:.3,floorY:-5.6,cam:{p:[9,1,14],t:[0,-.8,0]},
+EXPS.push({id:'isa',tools:{atZ},subj:'phys',lvl:0,glow:.3,floorY:-5.6,cam:{p:[9,1,14],t:[0,-.8,0]},
 name:tag('جو استاندارد ISA','Standard Atmosphere (ISA)'),tag:tag('دما، فشار و چگالی تا ۸۶ کیلومتر','Temperature, pressure & density to 86 km'),
 desc:tag('ستون جو در هفت لایه‌ی رنگی؛ ارتفاع برای دیده‌شدن همه‌ی لایه‌ها فشرده شده است. منحنی طلایی دما و منحنی آبی چگالی (لگاریتمی) است. روی ستون کلیک کنید تا ارتفاع عوض شود. «روز غیراستاندارد» کل نمودار دما را بالا یا پایین می‌برد.','The atmosphere as seven coloured layers; height is compressed so every layer shows. The gold curve is temperature and the blue one density (log). Click the column to change altitude. A “non-standard day” shifts the whole temperature profile.'),
 formula:'T = Tb + L(H − Hb) ,  p/pb = (T/Tb)^(−g₀/(R L)) ,  p = ρRT',icon:'M4 20h16M6 16h12M8 12h8M10 8h4M12 4v0',
@@ -83,7 +83,7 @@ read(S){const a=S.at;return[[tag('ارتفاع ژئوپتانسیل H (km)','Geo
 energy:()=>.2});
 
 /* ---------- 2 · airspeeds ---------- */
-EXPS.push({id:'speeds',subj:'phys',lvl:1,glow:.3,floorY:-3.2,cam:{p:[1,4,15],t:[1,0,0]},
+EXPS.push({id:'speeds',tools:{atZ,speedsOf},subj:'phys',lvl:1,glow:.3,floorY:-3.2,cam:{p:[1,4,15],t:[1,0,0]},
 name:tag('TAS، EAS، CAS و ماخ','TAS, EAS, CAS & Mach'),tag:tag('چرا خلبان سرعت واقعی را نمی‌خواند؟','Why the pilot does not read true speed'),
 desc:tag('سه میله‌ی افقی: سرعت واقعی TAS (فیروزه‌ای)، معادل EAS (طلایی) و کالیبره‌ی نشان‌داده‌شده CAS (صورتی). با رفتن به بالا هوا رقیق می‌شود و برای همان TAS دو میله‌ی دیگر کوتاه می‌شوند. بالای ماخ ۱ مخروط ماخ ظاهر می‌شود.','Three horizontal bars: true airspeed TAS (cyan), equivalent EAS (gold) and calibrated CAS (pink, what the instrument shows). Climb and the air thins, so for the same TAS the other two bars shrink. Above Mach 1 a Mach cone appears.'),
 formula:'EAS = TAS √(ρ/ρ₀) ,  M = TAS/a ,  CAS = a₀√{5[(q_c/p₀ + 1)^(2/7) − 1]}',icon:'M3 17h18M5 13l4-6 4 6 4-3',
@@ -101,7 +101,7 @@ read(S){const s=S.sp;return[['TAS (m/s)',fmt(s.tas,1)],['EAS (m/s)',fmt(s.eas,1)
 energy:S=>clamp(S.sp.M/2,.1,.8)});
 
 /* ---------- 3 · lift, drag and stall ---------- */
-EXPS.push({id:'flight',subj:'phys',lvl:1,glow:.3,floorY:-3.6,cam:{p:[0,3,14],t:[0,0,0]},
+EXPS.push({id:'flight',tools:{atZ,aeroOf},subj:'phys',lvl:1,glow:.3,floorY:-3.6,cam:{p:[0,3,14],t:[0,0,0]},
 name:tag('برآ، پسا و واماندگی','Lift, Drag & Stall'),tag:tag('قطار درگ و کمینه‌ی سرعت پرواز','The drag curve and minimum flight speed'),
 desc:tag('پرواز تراز و پایدار: برآ برابر nW و رانش برابر پسا. سفید وزن، فیروزه‌ای برآ، صورتی پسا و طلایی رانش است (پیکان پسا و رانش ۱۰ برابر بزرگ‌نمایی شده‌اند). اگر CL لازم از CLmax بیشتر شود هواپیما می‌لرزد و قرمز می‌شود: واماندگی.','Steady level flight: lift equals nW and thrust equals drag. White is weight, cyan lift, pink drag, gold thrust (drag and thrust arrows are magnified ×10). If the required CL exceeds CLmax the plane shakes and turns red: a stall.'),
 formula:'L = nW = ½ρV²S·C_L ,  C_D = C_D0 + C_L²/(π·AR·e) ,  V_stall = √(2nW/(ρ S C_Lmax))',icon:'M3 15l6-2 3-6 3 6 6 2-9 2z',
@@ -117,7 +117,7 @@ read(S){const a=S.a;return[['CL',fmt(a.CL,3)+(a.stall?' ⚠':'')],['CD',fmt(a.CD
 energy:S=>S.a.stall?.7:.25});
 
 /* ---------- 4 · rocket equation ---------- */
-EXPS.push({id:'rocket',subj:'phys',lvl:1,glow:.4,floorY:-5.4,cam:{p:[6,2,14],t:[0,0,0]},
+EXPS.push({id:'rocket',tools:{rocketTraj},subj:'phys',lvl:1,glow:.4,floorY:-5.4,cam:{p:[6,2,14],t:[0,0,0]},
 name:tag('راکت و معادله‌ی تسیولکوفسکی','Rocket & the Tsiolkovsky Equation'),tag:tag('Δv از نسبت جرمی و ضربه‌ی ویژه','Δv from mass ratio and specific impulse'),
 desc:tag('پرتاب عمودی بدون پسای هوا؛ گرانش با ارتفاع کم می‌شود. ارتفاع نمایش با مقیاس خودکار جا می‌گیرد و زمان تند شده است. اگر رانش از وزن کمتر باشد راکت از جا بلند نمی‌شود. نمودار Δv ایده‌آل را برای سه ضربه‌ی ویژه نشان می‌دهد.','A vertical launch with no air drag; gravity weakens with height. The displayed height is auto-scaled and time is sped up. If thrust is below weight the rocket never leaves the pad. The chart shows ideal Δv for three specific impulses.'),
 formula:'Δv = I_sp g₀ ln(m₀/m_f) ,  ṁ = F/(I_sp g₀) ,  TWR = F/(m₀g₀)',icon:'M12 3c3 3 4 7 3 12h-6c-1-5 0-9 3-12zM9 17l-3 3M15 17l3 3',

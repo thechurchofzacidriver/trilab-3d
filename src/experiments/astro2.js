@@ -14,7 +14,7 @@ const arrowOf=(C,col)=>{const a=new C.T.ArrowHelper(new C.T.Vector3(1,0,0),new C
 const hoh=(r1,r2,M=1)=>{const mu=GMS*M,a1=r1*AUKM,a2=r2*AUKM,at=(a1+a2)/2,vc1=Math.sqrt(mu/a1),vc2=Math.sqrt(mu/a2),vt1=Math.sqrt(mu*(2/a1-1/at)),vt2=Math.sqrt(mu*(2/a2-1/at));
  return{at:at/AUKM,e:Math.abs(a2-a1)/(a1+a2),vc1,vc2,vt1,vt2,d1:Math.abs(vt1-vc1),d2:Math.abs(vc2-vt2),tH:Math.PI*Math.sqrt(at**3/mu)/DAY,out:r2>r1}};
 const HPRE=[['mars','بهرام (مریخ)','Mars',1.52371],['venus','ناهید','Venus',.72334],['jupiter','برجیس (مشتری)','Jupiter',5.20289],['neptune','نپتون','Neptune',30.06992],['custom','دلخواه','Custom',0]];
-EXPS.push({id:'hohmann',subj:'astro',lvl:1,glow:.35,floorY:-4,cam:{p:[0,12,10],t:[0,0,0]},
+EXPS.push({id:'hohmann',tools:{hoh},subj:'astro',lvl:1,glow:.35,floorY:-4,cam:{p:[0,12,10],t:[0,0,0]},
 name:tag('انتقال هومان','Hohmann Transfer'),tag:tag('کم‌مصرف‌ترین راه از مداری به مدار دیگر','The cheapest way between two circular orbits'),
 desc:tag('دو روشن‌شدن موتور: یکی برای ورود به بیضی انتقال و یکی برای دایروی‌شدن در مدار مقصد (پیکان‌های طلایی). فضاپیما نیم‌دور بیضی را می‌رود. مدار سیاره‌ها دایره فرض شده است. نمودار نشان می‌دهد Δv کل بر حسب نسبت دو شعاع چگونه می‌رود و می‌افتد.','Two burns: one to enter the transfer ellipse and one to circularise at the target (gold arrows). The craft flies half of the ellipse. The planets’ orbits are taken as circles. The chart shows how total Δv depends on the ratio of the two radii.'),
 formula:'a_t = (r₁+r₂)/2 ,  v = √(μ(2/r − 1/a)) ,  t = π√(a_t³/μ)',icon:'M3 15a9 9 0 0 1 18 0M3 15h4M17 15h4',
@@ -40,7 +40,7 @@ const lag=mu=>{const f=x=>x-(1-mu)*(x+mu)/Math.abs(x+mu)**3-mu*(x+mu-1)/Math.abs
  return{L1:bis(-mu+e,1-mu-e),L2:bis(1-mu+e,4),L3:bis(-4,-mu-e),L4:[.5-mu,Math.sqrt(3)/2],L5:[.5-mu,-Math.sqrt(3)/2],stable:mu<.0385208965,f}};
 const pot=(x,y,mu)=>{const r1=Math.hypot(x+mu,y),r2=Math.hypot(x-1+mu,y);return-(1-mu)/r1-mu/r2-(x*x+y*y)/2};
 const LSYS=[['em','زمین–ماه','Earth–Moon',GM_MOON/(GM_E+GM_MOON),384400],['se','خورشید–زمین','Sun–Earth',GM_E/(GMS_SI+GM_E),149597870.7],['sj','خورشید–مشتری','Sun–Jupiter',GM_J/(GMS_SI+GM_J),778340821],['custom','دلخواه','Custom',0,0]];
-EXPS.push({id:'lagrange',subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,11,17],t:[0,-2.5,0]},
+EXPS.push({id:'lagrange',tools:{lag},subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,11,17],t:[0,-2.5,0]},
 name:tag('نقطه‌های لاگرانژ','Lagrange Points'),tag:tag('پنج جای تعادل در چارچوب هم‌چرخان','Five equilibrium points in the co-rotating frame'),
 desc:tag('پتانسیل مؤثر دو جرم که با هم می‌چرخند: چاه‌ها دو جرم‌اند و قله‌ها و زین‌ها نقطه‌های تعادل. قرمز: L1 تا L3 (ناپایدار). سبز: L4 و L5 (پایدار فقط اگر جرم کوچک‌تر کمتر از ۳٫۹٪ کل باشد؛ نارنجی یعنی ناپایدار). شکل برای دیده‌شدن بریده و کشیده شده است.','The effective potential of two masses that orbit each other: the wells are the two masses, and the hills and saddles are the equilibrium points. Red: L1–L3 (unstable). Green: L4 and L5 (stable only if the smaller mass is below 3.9 % of the total; orange means unstable). The surface is clipped and stretched to be visible.'),
 formula:'Φ = −(1−μ)/r₁ − μ/r₂ − (x²+y²)/2 ,  ∇Φ = 0 ,  μ < 0.03852 ⇒ L4, L5 stable',icon:'M12 4l7 12H5zM12 4v0',
@@ -67,7 +67,7 @@ const gmst=jd=>(((280.46061837+360.98564736629*(jd-2451545))%360)+360)%360;
 const jdNow=()=>Date.now()/864e5+2440587.5;
 const riseH=(dec,lat)=>{const c=-Math.tan(rad(lat))*Math.tan(rad(dec));return c>=1?-1:c<=-1?181:deg(Math.acos(c))};/* −1 never rises, 181 circumpolar */
 const SKY=[['custom','دلخواه','Custom',0,0],['polaris','قطبی (Polaris)','Polaris',37.9546,89.2641],['sirius','شباهنگ (Sirius)','Sirius',101.2872,-16.7161],['betel','ابط‌الجوزا','Betelgeuse',88.7929,7.4071],['vega','نسر واقع (Vega)','Vega',279.2347,38.7837],['antares','قلب‌العقرب (Antares)','Antares',247.3519,-26.432],['gc','مرکز کهکشان','Galactic centre',266.405,-28.936]];
-EXPS.push({id:'skycoord',subj:'astro',lvl:1,glow:.25,floorY:-5,cam:{p:[0,5,11],t:[0,1.2,0]},
+EXPS.push({id:'skycoord',tools:{hor},subj:'astro',lvl:1,glow:.25,floorY:-5,cam:{p:[0,5,11],t:[0,1.2,0]},
 name:tag('مختصات آسمان و زمان نجومی','Sky Coordinates & Sidereal Time'),tag:tag('از بعد راست و میل تا ارتفاع و سمت','From right ascension and declination to altitude and azimuth'),
 desc:tag('ناظر در مرکز دیسک افق (شمال دورتر، شرق سمت راست). ستاره‌ی طلایی روی مدار روزانه‌اش می‌چرخد؛ حلقه‌ی سبز استوای سماوی و گوی کوچک قرمز قطب شمال آسمان است. زمان نجومی محلی ببرید جلو تا ستاره طلوع و غروب کند. ارتفاع بدون شکست جوّ حساب شده است.','The observer stands at the centre of the horizon disc (north far, east to the right). The gold star moves along its daily circle; the green ring is the celestial equator and the small red ball the north celestial pole. Advance the local sidereal time to make the star rise and set. Altitude ignores atmospheric refraction.'),
 formula:'sin h = sin φ sin δ + cos φ cos δ cos H ,  H = LST − α ,  LST = GMST + λ',icon:'M3 18h18M5 18a7 7 0 0 1 14 0M12 5v3',
@@ -97,7 +97,7 @@ const planck=(lam,T)=>2*HP*CL*CL/Math.pow(lam,5)/Math.expm1(HP*CL/(lam*KB*T));
 const planckNu=(nu,T)=>2*HP*nu**3/(CL*CL)/Math.expm1(HP*nu/(KB*T));
 const wl2rgb=l=>{let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
  const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;return[r*f,g*f,b*f]};
-EXPS.push({id:'blackbody',subj:'astro',lvl:1,glow:.35,floorY:-4,cam:{p:[0,0,20],t:[0,-1.8,0]},
+EXPS.push({id:'blackbody',tools:{WIEN,SIG,LSUN,RSUN},subj:'astro',lvl:1,glow:.35,floorY:-4,cam:{p:[0,0,20],t:[0,-1.8,0]},
 name:tag('تابش جسم سیاه','Black-body Radiation'),tag:tag('چرا داغ‌تر آبی‌تر است؟','Why hotter means bluer'),
 desc:tag('هر ستونِ رنگی نور یک طول‌موج مرئی است؛ بلندی ستون‌ها نسبت به روشن‌ترین ستونِ بازه‌ی مرئی کشیده شده است. با بالا رفتن دما، شیب از سرخ به آبی برمی‌گردد. نمودار منحنی پلانک را در مقیاس لگاریتمی نشان می‌دهد و منحنی خورشید برای مقایسه خاکستری است.','Each coloured column is one visible wavelength; the heights are scaled to the brightest column in the visible band. As the temperature rises the slope flips from red to blue. The chart shows Planck’s curve on a log scale, with the Sun in grey for comparison.'),
 formula:'B_λ = (2hc²/λ⁵)/(e^{hc/λkT} − 1) ,  λ_max T = 2.898×10⁻³ m·K ,  L = 4πR²σT⁴',icon:'M3 20c3-14 6-14 9 0 2-6 5-8 9-8',
@@ -118,7 +118,7 @@ const bin=(m1,m2,P,e,w,i)=>{const M=m1+m2,Pyr=P/365.25,a=Math.cbrt(M*Pyr*Pyr)/* 
  K1=2*Math.PI*a1*s/(P*Math.sqrt(1-e*e))*AUD,K2=K1*m1/m2,fm=m2**3*s**3/(M*M);
  const st=ph=>{const E=kepE(TAU*ph,e),nu=nuOf(E,e),r=a*(1-e*Math.cos(E)),u=nu+rad(w);return{nu,r,u,rv1:K1*(Math.cos(u)+e*Math.cos(rad(w))),rv2:-K2*(Math.cos(u)+e*Math.cos(rad(w)))}};
  return{a,a1,a2,K1,K2,fm,M,st,s}};
-EXPS.push({id:'binary',subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,5,11],t:[0,0,0]},
+EXPS.push({id:'binary',tools:{bin},subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,5,11],t:[0,0,0]},
 name:tag('ستاره‌های دوتایی و سرعت شعاعی','Binary Stars & Radial Velocity'),tag:tag('جرم ستاره‌ها از لرزش خط‌های طیفی','Stellar masses from shifting spectral lines'),
 desc:tag('دو ستاره دور مرکز جرم مشترک می‌چرخند؛ سبک‌تر مدار بزرگ‌تری دارد. ناظر روی پیکان صورتی است و فقط مؤلفه‌ی سرعت در امتداد دید را می‌بیند (نمودار). با میل ۹۰ درجه مدار از لبه دیده می‌شود. خروج از مرکز و ω شکل منحنی را عوض می‌کنند.','Two stars orbit a common centre of mass; the lighter one has the bigger orbit. The observer sits at the pink arrow and sees only the velocity along the line of sight (chart). At inclination 90° the orbit is edge-on. Eccentricity and ω change the shape of the curve.'),
 formula:'K₁ = (2π/P)·a₁ sin i /√(1−e²) ,  RV₁ = K₁[cos(ν+ω) + e cos ω] ,  f(M) = P K₁³(1−e²)^{3/2}/(2πG)',icon:'M12 12m-7 0a7 4 0 1 0 14 0 7 4 0 1 0-14 0M12 12v0',
@@ -141,7 +141,7 @@ const cMv=P=>-2.43*(Math.log10(P)-1)-4.05;/* Benedict et al. 2007, HST parallaxe
 const cDist=(m,P,Av)=>Math.pow(10,(m-cMv(P)-Av+5)/5);
 const cErr=(P,sm,sp)=>{const dmu=Math.hypot(sm,2.43*sp/100/Math.LN10);return{dmu,rel:Math.LN10/5*dmu}};
 const CEP=[['custom','دلخواه','Custom',0,0],['dcep','δ قیفاووس','δ Cephei',5.366,3.95],['zgem','ζ دوتایان','ζ Geminorum',10.15,3.93],['lcar','l شاه‌پر (کارینا)','l Carinae',35.55,3.28]];
-EXPS.push({id:'cepheid',subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,0,19],t:[0,-.5,0]},
+EXPS.push({id:'cepheid',tools:{cMv,cDist},subj:'astro',lvl:2,glow:.3,floorY:-5,cam:{p:[0,0,19],t:[0,-.5,0]},
 name:tag('قیفاووسی‌ها و نردبان فاصله','Cepheids & the Distance Ladder'),tag:tag('دوره‌ی تپش، درخشندگی، فاصله و قانون هابل','Pulsation period, luminosity, distance and Hubble’s law'),
 desc:tag('هر چه دوره‌ی تپش یک قیفاووسی بلندتر باشد، ذاتاً پرنورتر است؛ پس اندازه‌گیری دوره و قدر ظاهری فاصله را می‌دهد. نوار پایین فاصله را در مقیاس لگاریتمی نشان می‌دهد؛ نشانگرهای خاکستری از چپ: ابر ماژلانی بزرگ (حدود ۵۰ کیلوپارسک)، آندرومدا (حدود ۰٫۷۸ مگاپارسک) و خوشه‌ی سنبله (حدود ۱۶٫۵ مگاپارسک). سرعت پس‌روی برای کهکشان‌های دور از قانون هابل می‌آید.','The longer a Cepheid’s pulsation period, the brighter it truly is; so a period and an apparent magnitude give a distance. The bar below shows distance on a log scale; the grey ticks are, left to right, the Large Magellanic Cloud (about 50 kpc), Andromeda (about 0.78 Mpc) and the Virgo cluster (about 16.5 Mpc). For distant galaxies the recession speed follows from Hubble’s law.'),
 formula:'M_V = −2.43(log P − 1) − 4.05 ,  d = 10^{(m − M_V − A_V + 5)/5} pc ,  v = H₀ d',icon:'M12 3v18M6 8l6-5 6 5M7 16l5 5 5-5',
@@ -168,7 +168,7 @@ const tr={zOf:(ars,inc,ph)=>ars*Math.sqrt(Math.sin(ph)**2+(Math.cos(rad(inc))*Ma
  T14:(P,ars,inc,k)=>{const b=ars*Math.cos(rad(inc)),x=Math.sqrt(Math.max(0,(1+k)**2-b*b))/(ars*Math.sin(rad(inc)));return x>=1?NaN:P/Math.PI*Math.asin(x)},
  T23:(P,ars,inc,k)=>{const b=ars*Math.cos(rad(inc)),x2=(1-k)**2-b*b;if(x2<=0)return 0;return P/Math.PI*Math.asin(Math.sqrt(x2)/(ars*Math.sin(rad(inc))))}};
 const TPRE=[['custom','دلخواه','Custom'],['hd','HD 209458 b (مشتری داغ)','HD 209458 b (hot Jupiter)',.12086,8.76,86.71,3.52474859,1.155],['earth','زمین از دید ناظر دور','Earth seen from afar',.009158,215.03,90,365.25,1]];
-EXPS.push({id:'transit',subj:'astro',lvl:2,glow:.35,floorY:-5,cam:{p:[0,0,21],t:[0,0,0]},
+EXPS.push({id:'transit',tools:{blocked,tr},subj:'astro',lvl:2,glow:.35,floorY:-5,cam:{p:[0,0,21],t:[0,0,0]},
 name:tag('گذر سیاره‌ی فراخورشیدی','Exoplanet Transit'),tag:tag('افت نور ستاره و شکل منحنی نور','The dip in starlight and the shape of the light curve'),
 desc:tag('سیاره از جلوی ستاره می‌گذرد و بخشی از نور را می‌پوشاند. ستاره در لبه تیره‌تر است (تیرگی لبه)، پس گذر نزدیک لبه کم‌عمق‌تر است و شکل منحنی کاسه‌ای می‌شود. پارامتر برخورد b فاصله‌ی مسیر از مرکز ستاره است. زمان به‌صورت خودکار فشرده شده است.','The planet crosses the star and blocks part of its light. The star is dimmer at the edge (limb darkening), so a transit near the edge is shallower and the curve is bowl-shaped. The impact parameter b is how far the path lies from the star’s centre. Time is compressed automatically.'),
 formula:'δ ≈ k² ,  b = (a/R★) cos i ,  T₁₄ = (P/π) asin[ √((1+k)²−b²) / ((a/R★) sin i) ]',icon:'M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M17 12a2 2 0 1 0 0 .1',
