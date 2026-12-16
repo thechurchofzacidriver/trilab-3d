@@ -29,7 +29,7 @@ energy:()=>.25});
 
 /* PV = nRT with V in litres and P in kPa */
 const pressure=(n,T,V)=>n*Rg*T/V,volume=(n,T,P)=>n*Rg*T/P;
-EXPS.push({id:'gaslaws',subj:'chem',lvl:0,glow:.3,floorY:-6,cam:{p:[5,3,14],t:[0,-.8,0]},
+EXPS.push({id:'gaslaws',tools:{volume},subj:'chem',lvl:0,glow:.3,floorY:-6,cam:{p:[5,3,14],t:[0,-.8,0]},
 name:tag('قوانین گازها','Gas Laws'),tag:tag('بویل، شارل و گی‌لوساک','Boyle, Charles & Gay-Lussac'),
 desc:tag('گاز آرمانی زیر پیستون. یکی از سه کمیت را ثابت نگه دارید و رابطه‌ی دو تای دیگر را روی نمودار ببینید.','An ideal gas under a piston. Hold one quantity fixed and watch how the other two relate on the chart.'),
 formula:'PV = nRT',icon:'M6 3v18h12V3M6 9h12M12 3v6',

@@ -224,7 +224,10 @@ circuit:{
    [T2('حدود 1.59 Hz','About 1.59 Hz'),T2('درست: 1/(2π×0.1).','Right: 1/(2π×0.1).')],
    [T2('حدود 15.9 Hz','About 15.9 Hz'),T2('جذر LC=0.1 است، نه 0.01.','√(LC) = 0.1, not 0.01.')],
    [T2('حدود 10 Hz','About 10 Hz'),T2('ضریب 2π را فراموش کرده‌اید.','The factor 2π was forgotten.')]],true)]},
-gaslaws:{ghost:0,
+gaslaws:{refs:[
+  REF(T2('حجم مولی در 273.15 K و 101.325 kPa','Molar volume at 273.15 K, 101.325 kPa'),d=>d.tools.volume(1,273.15,101.325),22.41396954,'L/mol',T2('CODATA 2022 (NIST): حجم مولی گاز آرمانی، مقدار دقیق','CODATA 2022 (NIST): molar volume of ideal gas, exact'),'https://physics.nist.gov/cuu/Constants/Table/allascii.txt','out',T2('هر دو از PV=nRT می‌آیند؛ این سنجش محاسبه است، نه آزمایش گاز واقعی.','Both follow from PV=nRT; this checks the calculation, not the behaviour of a real gas.')),
+  REF(T2('حجم مولی در 273.15 K و 100 kPa','Molar volume at 273.15 K, 100 kPa'),d=>d.tools.volume(1,273.15,100),22.71095464,'L/mol',T2('CODATA 2022 (NIST): حجم مولی گاز آرمانی، مقدار دقیق','CODATA 2022 (NIST): molar volume of ideal gas, exact'),'https://physics.nist.gov/cuu/Constants/Table/allascii.txt','out',T2('هر دو از PV=nRT می‌آیند؛ این سنجش محاسبه است، نه آزمایش گاز واقعی.','Both follow from PV=nRT; this checks the calculation, not the behaviour of a real gas.'))],
+ ghost:0,
  cols:[col('ثابت','held',S=>({T:T2('دما','T'),P:T2('فشار','P'),V:T2('حجم','V')})[S.p.law]),col('n','n',S=>S.p.n),col('T K','T K',(S,d)=>R2(d.state(S.p).T,0)),col('V L','V L',(S,d)=>R2(d.state(S.p).V,1)),col('P kPa','P kPa',(S,d)=>R2(d.state(S.p).P,1)),col('PV','PV',(S,d)=>{const s=d.state(S.p);return R2(s.P*s.V,0)})],
  steps:[
   [T2('«دما ثابت»، n=1، T=300 و V=25 را ثبت کنید.','With “temperature fixed”, n=1, T=300 and V=25, record.'),r=>r.some(x=>x.p.law==='T'&&x.p.V===25&&x.p.T===300&&same(x.p.n,1)),],
