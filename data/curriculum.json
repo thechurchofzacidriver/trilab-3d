@@ -5,5 +5,5 @@
 "gas":[],"carnot":["gas"],"entropy":["carnot"],"heat":["gas"],"gaslaws":["gas"],
 "bohr":["periodic"],"orbital":["bohr"],"tunnel":["bohr"],"mol":["periodic"],"crystal":["mol"],"stoich":["periodic"],"titration":["stoich"],"galvanic":["stoich"],"equil":["stoich"],"enzyme":["equil"],
 "moon":["solar"],"stars":["solar"],"galaxy":["stars"],
-"hohmann":["kepler"],"lagrange":["kepler"],"skycoord":["moon"],"blackbody":["stars"],"binary":["kepler"],"cepheid":["blackbody"],"transit":["solar"],"telescope":["slit"],
+"hohmann":["kepler"],"lagrange":["kepler"],"skycoord":["moon"],"blackbody":["stars"],"binary":["kepler"],"cepheid":["blackbody"],"transit":["solar"],"telescope":["slit"],"orbel":["kepler"],"hr":["blackbody"],
 "rigid3d":["matrix"],"stereo":["rigid3d"],"epipolar":["stereo"],"icp":["rigid3d"],"chamfer":["icp"],"pointnet":["chamfer"],"voxmem":["pointnet"]}

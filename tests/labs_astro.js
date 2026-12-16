@@ -1,4 +1,4 @@
-// The 12 guided labs of the aerospace and astronomy-II experiments (src/labs5.js, src/labs6.js): prediction locks Record, every step is completed through
+// The guided labs of the aerospace and astronomy experiments (src/labs5.js, src/labs6.js, src/labs9.js): prediction locks Record, every step is completed through
 // the real controls, table values match independent closed forms, fa/en both complete.
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -40,5 +40,7 @@ const {chromium}=require('playwright'),path=require('path');
  await L('binary',{steps:[{set:[['دور در',0],['خروج',0],['میل',90]]},{set:[['میل',30]],pred:0},{set:[['میل',90],['جرم ستاره‌ی ۲',1.2]],pred:1}],mark:[0,1],check:r=>{near(r[1].v[3]/r[0].v[3],.5,.002,'sin i');near(r[2].v[3]/r[0].v[3],1.65,.01,'K1 ratio')}});
  await L('cepheid',{steps:[{},{set:[['دوره‌ی تپش',20]],pred:0},{set:[['دوره‌ی تپش',10],['خاموشی',0]],pred:1}],mark:[0,2],check:r=>{near(r[0].v[3],-4.05,1e-9,'M_V');near(r[1].v[4]/r[0].v[4],1.4,.01,'farther');near(r[2].v[4]/r[0].v[4],Math.pow(10,.04),.003,'extinction')}});
  await L('transit',{steps:[{},{set:[['تیرگی','off']],pred:0},{set:[['تیرگی','on'],['میل',84]],pred:1}],mark:[0,2],check:r=>{near(r[1].v[3],.121**2*1e6,60,'k^2');ok(r[2].v[4]<r[0].v[4]&&r[2].v[5]===0,'shorter, grazing')}});
+ await L('orbel',{steps:[{set:[['دور در',0]]},{set:[['طول گره',140]],pred:0},{set:[['میل',0]],pred:1}],mark:[0,1],check:r=>{near(r[0].v[1],50,.05,'node');near(r[1].v[1],140,.05,'node turned');ok(r[0].v[4]===r[1].v[4]&&r[0].v[6]===r[1].v[6],'r and z unchanged');ok(r[2].v[1]==='—','node undefined at i=0')}});
+ await L('hr',{steps:[{},{set:[['نمونه','bright']],pred:1},{set:[['ستاره‌ی نشان','eri40b']],pred:0}],mark:[0,1],check:r=>{ok(r[0].v[1]===2370&&r[1].v[1]===908,'counts '+r[0].v[1]+' '+r[1].v[1]);ok(r[0].v[2]-r[1].v[2]>5,'selection');ok(r[2].v[5]>10,'white dwarf faint')}});
  await L('telescope',{steps:[{},{set:[['قطر',.1]],pred:1},{set:[['قطر',5],['دید جوّی','on']],pred:1}],mark:[0,1],check:r=>{ok(r[0].v[4].en==='resolved'&&r[1].v[4].en==='one blob'&&r[2].v[4].en==='one blob','verdicts '+r.map(x=>x.v[4].en))}});
  console.log('labs_astro:',errs.length,'errors');errs.forEach(e=>console.log(e));await b.close();process.exit(errs.length?1:0)})();
