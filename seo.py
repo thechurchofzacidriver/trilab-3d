@@ -15,7 +15,7 @@ def catalog(src):
         chunk=src[m.end():starts[n+1].start() if n+1<len(starts) else len(src)]
         e={'id':m[1],'subj':m[2]}
         for k in ('name','tag','desc'):
-            g=re.search(rf"\b{k}:(?:\{{fa:{STR},\s*en:{STR}\}}|tag\({STR},\s*{STR}\))",chunk)
+            g=re.search(rf"\b{k}:\s*(?:\{{fa:{STR},\s*en:{STR}\}}|tag\(\s*{STR},\s*{STR}\s*\))",chunk)
             if not g: raise SystemExit(f'seo.py: no {k} for {m[1]}')
             e[k]={l:re.sub(r'\\(.)',r'\1',g[i] or g[i+2]) for i,l in ((1,'fa'),(2,'en'))}
         out.append(e)

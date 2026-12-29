@@ -734,7 +734,7 @@ function safeInit(def,S,C){try{def.init(S,C);noPickLines();return true}catch(err
 function loadExp(id){hideErr();const def=EXPS.find(e=>e.id===id);if(!def)return;
  if(CTX&&CUR&&CUR.S){CUR.def.dispose?.(CUR.S);disposeGroup()}
  CUR={def,S:null};LASTEXP[SUBJCUR]=id;try{history.replaceState(null,'','#'+id)}catch(e){}store.set('lastExp',LASTEXP);
- buildCards();buildInfo();$('#stage>canvas')?.setAttribute('aria-label',def.name[LANG]+': '+def.desc[LANG]);
+ buildCards();buildInfo();if(typeof SON_SYS!=='undefined')SON_SYS.syncBtn();$('#stage>canvas')?.setAttribute('aria-label',def.name[LANG]+': '+def.desc[LANG]);
  if(CTX){const S={p:getParams(def)};CUR.S=S;const C={T:CTX.T,g:CTX.grp,api:CTX.api};
   if(!safeInit(def,S,C)){CUR.S=null;return}
   CTX.grid.position.y=def.floorY;CTX.glow.position.y=def.floorY+.02;
@@ -883,7 +883,7 @@ function sanitizeParams(def,q){const o={};def.params.forEach(p=>{if(p.type==='bt
  else return;o[p.k]=v});return o}
 function stateHash(){const def=CUR.def,u=new URLSearchParams();
  def.params.forEach(p=>{if(p.type==='btn')return;const v=CUR.S.p[p.k];if(String(v)!==String(p.def))u.set(p.k,typeof v==='boolean'?(v?1:0):v)});
- if(PRES)u.set('pres',1);const q=u.toString();return '#'+def.id+(q?'?'+q:'')}
+ if(PRES)u.set('pres',1);if(typeof SON_SYS!=='undefined'&&SON_SYS.on)u.set('son',1);const q=u.toString();return '#'+def.id+(q?'?'+q:'')}
 function setPres(on,persist=true){PRES=!!on;if(persist)store.set('pres',PRES);document.body.classList.toggle('pres',PRES);
  if(PRES){PRES_MUTE=AU.muted;AU.setMuted(true)}else if(PRES_MUTE===false){AU.setMuted(false);PRES_MUTE=null}
  syncSnd();const b=$('#presBtn');if(b)b.setAttribute('aria-pressed',String(PRES));applyScene()}
@@ -934,11 +934,11 @@ const LH=parseHash(),HASH=LH.id,LINKED=EXPS.find(e=>e.id===HASH);
 if(LINKED){const sp=sanitizeParams(LINKED,LH.q);if(Object.keys(sp).length)PARAMS[LINKED.id]={...(PARAMS[LINKED.id]||{}),...sp}}
 if(SUBJ[HASH])SUBJCUR=HASH;else if(LINKED){SUBJCUR=LINKED.subj;LASTEXP[SUBJCUR]=LINKED.id}
 addEventListener('hashchange',()=>{const{id,q}=parseHash(),e=EXPS.find(x=>x.id===id);if(!e)return;const sp=sanitizeParams(e,q),has=Object.keys(sp).length;
- if(has)PARAMS[id]={...(PARAMS[id]||{}),...sp};if(q.get('pres')==='1'&&!PRES)setPres(true,false);
+ if(has)PARAMS[id]={...(PARAMS[id]||{}),...sp};if(q.get('pres')==='1'&&!PRES)setPres(true,false);if(q.get('son')==='1'){SON_SYS.on=true;SON_SYS.syncBtn()}
  if(e.id!==CUR?.def.id)openExp(e);else if(has&&CUR.S)rebuildExp(true)});
 document.body.dataset.subj=SUBJCUR;
 applyLang();syncSnd();if(LH.q.get('pres')==='1')PRES=true;if(PRES)setPres(true,false);
 CUR={def:EXPS.find(e=>e.id===(LASTEXP[SUBJCUR]||''))||EXPS.find(e=>e.subj===SUBJCUR),S:null};
-buildTabs();buildLvls();buildCards();buildInfo();buildParams();initKit();showHint();
+buildTabs();buildLvls();buildCards();buildInfo();buildParams();if(LH.q.get('son')==='1')SON_SYS.on=true;initKit();showHint();
 initThree().catch(err=>{console.error(err);const v=$('#veil');v.classList.remove('hide');
  v.innerHTML=`<div><div class="err">${t('errT')}</div><p style="max-width:340px;margin:0 auto 14px">${t('errB')}</p><button class="btn pri" style="max-width:200px;margin:0 auto" onclick="location.reload()">${t('retry')}</button></div>`});

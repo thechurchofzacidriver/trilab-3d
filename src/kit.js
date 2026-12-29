@@ -3,7 +3,7 @@ let QUERY='',BRANCH='all';
 /* second menu level: subject -> branch. Add new experiment ids here. */
 const BRANCHES={astro:[['solar','منظومه‌ی خورشیدی و مدارها','Solar system & orbits',['solar','hohmann','lagrange','orbel']],['earthmoon','زمین و ماه','Earth & Moon',['moon']],['stars','ستارگان','Stars',['stars','blackbody','hr','binary','cepheid']],['sky','آسمان و رصد','Sky & observing',['skycoord','telescope','transit']]],
  math:[['algebra','جبر و توابع','Algebra',['wave']],['calculus','حسابان','Calculus',['derivative','riemann','heat']],['linalg','جبر خطی','Linear algebra',['matrix']],['geometry','هندسه','Geometry',['knot','calabi']],['vision','بینایی و مدل‌سازی سه‌بعدی','3D vision & modelling',['rigid3d','stereo','epipolar','icp','chamfer','pointnet','voxmem','slam','diffrender','nerf','splat']],['trig','مثلثات','Trigonometry',['unitcircle']],['prob','احتمال','Probability',['galton','montecarlo']],['dynamics','دینامیک و آشوب','Dynamics & chaos',['lorenz','logistic']]],
- phys:[['mech','مکانیک','Mechanics',['proj','incline','collision','pend','torque','kepler','galaxy']],['thermo','ترمودینامیک','Thermodynamics',['gas','carnot','entropy']],['em','الکترومغناطیس','Electromagnetism',['efield','gauss','capacitor','lorentz','induction','circuit']],['waves','موج و نور','Waves & light',['refraction','lens','slit']],['aero','هوافضا و پرواز','Aerospace & flight',['isa','speeds','flight','rocket']],['modern','فیزیک مدرن','Modern',['tunnel','gw']]],
+ phys:[['mech','مکانیک','Mechanics',['proj','incline','collision','pend','torque','kepler','galaxy']],['thermo','ترمودینامیک','Thermodynamics',['gas','carnot','entropy']],['em','الکترومغناطیس','Electromagnetism',['efield','gauss','capacitor','lorentz','induction','circuit']],['waves','موج و نور','Waves & light',['refraction','lens','slit']],['aero','هوافضا و پرواز','Aerospace & flight',['isa','speeds','flight','rocket']],['acoustics','صدا و آکوستیک','Sound & acoustics',['vocoder']],['modern','فیزیک مدرن','Modern',['tunnel','gw']]],
  chem:[['atom','اتم و تناوب','Atoms',['periodic','bohr','orbital']],['bond','پیوند و ساختار','Bonding',['mol','crystal']],['quant','محاسبات و گازها','Moles & gases',['stoich','gaslaws']],['electro','الکتروشیمی','Electrochemistry',['galvanic']],['acid','اسید و باز','Acids & bases',['titration']],['react','واکنش‌ها','Reactions',['equil','enzyme','grayscott']]]};
 const inBranch=e=>BRANCH==='all'||!!BRANCHES[e.subj].find(b=>b[0]===BRANCH)?.[3].includes(e.id);
 function buildBranches(){const el=$('#brs');el.innerHTML='';[['all',t('all'),t('all')],...BRANCHES[SUBJCUR]].forEach(([id,fa,en])=>{const b=document.createElement('button');b.className='chip'+(BRANCH===id?' on':'');b.textContent=LANG==='fa'?fa:en;b.onclick=()=>{BRANCH=id;buildCards()};el.appendChild(b)})}
@@ -21,7 +21,7 @@ function mdBody(t){let out='',list=false,q=null;for(const ln of t.split('\n')){c
 function buildLesson(def){const el=$('#lesson');const c=CONTENT[def.id]||{},md=c[LANG];if(!md){el.innerHTML=c.fa?`<p class="model">English lesson not written yet</p>`:'';return}
  el.innerHTML=`<h3>📖 <span>${LANG==='fa'?'درس':'Lesson'}</span></h3>`+md.split(/^## /m).filter(x=>x.trim()).map((sec,i)=>{const[h,...r]=sec.split('\n');return`<details class="ls"${i?'':' open'}><summary>${esc(h)}</summary>${mdBody(r.join('\n'))}</details>`}).join('')}
 const PLAY={paused:false,step:false,clock:0,acc:0,
- after(cur,dt){this.clock+=dt;this.acc+=dt;const S=cur.S,d=cur.def;if(d.sample&&this.acc>=.1){this.acc=0;d.sample(S)}}};
+ after(cur,dt){this.clock+=dt;this.acc+=dt;const S=cur.S,d=cur.def;if(d.sample&&this.acc>=.1){this.acc=0;d.sample(S)}if(typeof SON_SYS!=='undefined')SON_SYS.tick(cur)}};
 function openExp(e){if(e.subj!==SUBJCUR)BRANCH='all';if(e.subj!==SUBJCUR){SUBJCUR=e.subj;store.set('subj',e.subj);document.body.dataset.subj=e.subj;
   if(CTX){CTX.tcol.rim.set(SUBJ[e.subj].c2);CTX.tcol.fill.set(SUBJ[e.subj].c);CTX.tcol.dust.set(SUBJ[e.subj].c);CTX.tcol.glow.set(SUBJ[e.subj].c)}
   buildTabs();buildLvls();buildSceneRows();}
@@ -48,10 +48,10 @@ function drawChart(){const box=$('#chart'),btn=$('#chartBtn'),has=!!(CUR&&CUR.S&
   x.beginPath();l.pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke()}
  $('#chartLg').innerHTML=c.lines.filter(l=>l.name).map(l=>`<span><i style="background:${l.color}"></i>${L(l.name)}</span>`).join('');
  cv.setAttribute('role','img');cv.setAttribute('aria-label',(LANG==='fa'?'نمودار زنده: ':'Live chart: ')+c.lines.filter(l=>l.name&&!/ghost/.test(l.name.en||'')).map(l=>L(l.name)).join('، ')+(LANG==='fa'?' — مقدارها در بخش خوانش زنده و در CSV هستند':' — values are in the live readouts and the CSV'))}
-function setPaused(v){PLAY.paused=v;const b=$('#pauseBtn');b.textContent=v?'▶':'⏸';b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));$('#stepBtn').disabled=!v}
-function kitLang(){const fa=LANG==='fa';$('#search').placeholder=fa?'جست‌وجو در همه‌ی آزمایش‌ها…':'Search all experiments…';
+function setPaused(v){PLAY.paused=v;if(typeof SON_SYS!=='undefined')SON_SYS.pause(v);const b=$('#pauseBtn');b.textContent=v?'▶':'⏸';b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v));$('#stepBtn').disabled=!v}
+function kitLang(){if(typeof SON_SYS!=='undefined')SON_SYS.syncBtn();const fa=LANG==='fa';$('#search').placeholder=fa?'جست‌وجو در همه‌ی آزمایش‌ها…':'Search all experiments…';
  [['pauseBtn','توقف / ادامه (P)','Pause / play (P)'],['stepBtn','یک گام (.)','Step (.)'],['chartBtn','نمودار زنده','Live chart'],['search','جست‌وجو','Search']].forEach(([id,a,b])=>{$('#'+id).title=fa?a:b;$('#'+id).setAttribute('aria-label',fa?a:b)})}
-function initKit(){kitLang();
+function initKit(){kitLang();if(typeof SON_SYS!=='undefined')SON_SYS.init();
  $('#search').oninput=e=>{QUERY=e.target.value;buildCards()};
  $('#pauseBtn').onclick=()=>setPaused(!PLAY.paused);$('#stepBtn').onclick=()=>{PLAY.step=true};
  $('#csvBtn').onclick=exportCSV;$('#csvBtn').title='CSV';$('#chartBtn').onclick=()=>{CHART_ON=!CHART_ON;store.set('chart',CHART_ON);drawChart()};
